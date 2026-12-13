@@ -1,0 +1,108 @@
+{
+  "excluded_no_units": 180,
+  "training_students": 3395,
+  "threshold": 0.3057441612797583,
+  "cross_validation": {
+    "Logistic regression": {
+      "roc_auc": 0.8598205693664797,
+      "roc_auc_std": 0.01354611639111425,
+      "average_precision": 0.7844281204823074
+    },
+    "Random forest": {
+      "roc_auc": 0.867126770916867,
+      "roc_auc_std": 0.010740746272367818,
+      "average_precision": 0.8047542940749377
+    }
+  },
+  "baseline_accuracy": 0.6831566548881036,
+  "test": {
+    "students": 849,
+    "dropouts": 269,
+    "accuracy": 0.8138987043580683,
+    "precision": 0.6773162939297125,
+    "recall": 0.7881040892193308,
+    "f1": 0.7285223367697594,
+    "roc_auc": 0.8830983207281118,
+    "average_precision": 0.8074521173218738,
+    "brier": 0.12330176820220642
+  },
+  "test_roc_auc_95": [
+    0.8575248040315901,
+    0.9074242197156097
+  ],
+  "test_recall_95": [
+    0.7374887948207172,
+    0.8373746143180143
+  ],
+  "confusion": {
+    "tn": 479,
+    "fp": 101,
+    "fn": 57,
+    "tp": 212
+  },
+  "test_passed_some_units": {
+    "students": 740,
+    "dropouts": 167,
+    "accuracy": 0.7959459459459459,
+    "precision": 0.5392156862745098,
+    "recall": 0.6586826347305389,
+    "f1": 0.5929919137466307,
+    "roc_auc": 0.8239750864762622,
+    "average_precision": 0.553876789937236,
+    "brier": 0.13314039402249947
+  },
+  "groups": [
+    {
+      "group": "Women",
+      "students": 542,
+      "dropouts": 138,
+      "recall": 0.7463768115942029,
+      "false_alarm_rate": 0.1485148514851485
+    },
+    {
+      "group": "Men",
+      "students": 307,
+      "dropouts": 131,
+      "recall": 0.8320610687022901,
+      "false_alarm_rate": 0.23295454545454544
+    },
+    {
+      "group": "Aged 25 or under",
+      "students": 637,
+      "dropouts": 142,
+      "recall": 0.7253521126760564,
+      "false_alarm_rate": 0.17575757575757575
+    },
+    {
+      "group": "Aged over 25",
+      "students": 212,
+      "dropouts": 127,
+      "recall": 0.8582677165354331,
+      "false_alarm_rate": 0.16470588235294117
+    },
+    {
+      "group": "Local",
+      "students": 824,
+      "dropouts": 263,
+      "recall": 0.7870722433460076,
+      "false_alarm_rate": 0.1711229946524064
+    },
+    {
+      "group": "International",
+      "students": 25,
+      "dropouts": 6,
+      "recall": 0.8333333333333334,
+      "false_alarm_rate": 0.2631578947368421
+    }
+  ],
+  "coefficients": {
+    "pass_share": -1.5838418587795575,
+    "average": -0.1910044221011079,
+    "enrolled": -0.2928589655494059,
+    "assessments_per_unit": -0.042010975487388975,
+    "unassessed_share": -0.0775965636685503,
+    "credited_share": 0.43225987852011016,
+    "admission": 0.011824635727393052,
+    "previous": -0.03633083303139951
+  }
+}

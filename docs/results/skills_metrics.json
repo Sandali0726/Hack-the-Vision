@@ -1,0 +1,269 @@
+{
+  "dev": {
+    "gradpath": {
+      "resumes": 10,
+      "labelled_skills": 53,
+      "correct": 53,
+      "wrongly_found": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "errors": []
+    },
+    "baseline": {
+      "resumes": 10,
+      "labelled_skills": 53,
+      "correct": 16,
+      "wrongly_found": 3,
+      "missed": 37,
+      "precision": 0.8421052631578947,
+      "recall": 0.3018867924528302,
+      "f1": 0.4444444444444445,
+      "errors": [
+        {
+          "resume": 1,
+          "wrongly_found": [
+            "React"
+          ],
+          "missed": [
+            "Java",
+            "SQL",
+            "Spring"
+          ]
+        },
+        {
+          "resume": 2,
+          "wrongly_found": [],
+          "missed": [
+            "PowerPoint",
+            "SQL"
+          ]
+        },
+        {
+          "resume": 3,
+          "wrongly_found": [
+            "Docker",
+            "Kubernetes"
+          ],
+          "missed": [
+            "CSS",
+            "HTML",
+            "JavaScript",
+            "NoSQL",
+            "Node.js",
+            "React"
+          ]
+        },
+        {
+          "resume": 4,
+          "wrongly_found": [],
+          "missed": [
+            "Excel",
+            "QuickBooks",
+            "SAP"
+          ]
+        },
+        {
+          "resume": 5,
+          "wrongly_found": [],
+          "missed": [
+            "Illustrator",
+            "InDesign",
+            "Photoshop"
+          ]
+        },
+        {
+          "resume": 6,
+          "wrongly_found": [],
+          "missed": [
+            "AutoCAD",
+            "Civil 3D",
+            "Excel"
+          ]
+        },
+        {
+          "resume": 7,
+          "wrongly_found": [],
+          "missed": [
+            "Firewalls",
+            "Nessus",
+            "PowerShell",
+            "Splunk"
+          ]
+        },
+        {
+          "resume": 8,
+          "wrongly_found": [],
+          "missed": [
+            "Excel",
+            "PowerPoint",
+            "Salesforce"
+          ]
+        },
+        {
+          "resume": 9,
+          "wrongly_found": [],
+          "missed": [
+            "SQL",
+            "SQL Server",
+            "SSIS",
+            "Shell scripting",
+            "T-SQL"
+          ]
+        },
+        {
+          "resume": 10,
+          "wrongly_found": [],
+          "missed": [
+            "ATS",
+            "Excel",
+            "HRIS",
+            "Outlook",
+            "PowerPoint"
+          ]
+        }
+      ]
+    }
+  },
+  "test": {
+    "gradpath": {
+      "resumes": 10,
+      "labelled_skills": 61,
+      "correct": 61,
+      "wrongly_found": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "errors": []
+    },
+    "baseline": {
+      "resumes": 10,
+      "labelled_skills": 61,
+      "correct": 17,
+      "wrongly_found": 2,
+      "missed": 44,
+      "precision": 0.8947368421052632,
+      "recall": 0.2786885245901639,
+      "f1": 0.425,
+      "errors": [
+        {
+          "resume": 11,
+          "wrongly_found": [
+            "TypeScript"
+          ],
+          "missed": [
+            "AWS",
+            "Go",
+            "Jenkins",
+            "Kafka",
+            "Kubernetes",
+            "Terraform"
+          ]
+        },
+        {
+          "resume": 12,
+          "wrongly_found": [
+            "Go"
+          ],
+          "missed": [
+            "JavaScript",
+            "Jira",
+            "REST APIs"
+          ]
+        },
+        {
+          "resume": 13,
+          "wrongly_found": [],
+          "missed": [
+            "Power BI",
+            "Python"
+          ]
+        },
+        {
+          "resume": 14,
+          "wrongly_found": [],
+          "missed": [
+            "CSS",
+            "HTML",
+            "JavaScript",
+            "SQL",
+            "Vue.js"
+          ]
+        },
+        {
+          "resume": 15,
+          "wrongly_found": [],
+          "missed": [
+            "AWS",
+            "Access",
+            "Airflow",
+            "Linux",
+            "Oracle Database",
+            "PL/SQL",
+            "Power BI",
+            "SQL",
+            "Shell scripting"
+          ]
+        },
+        {
+          "resume": 16,
+          "wrongly_found": [],
+          "missed": [
+            "AutoCAD",
+            "Creo",
+            "SolidWorks"
+          ]
+        },
+        {
+          "resume": 17,
+          "wrongly_found": [],
+          "missed": [
+            "After Effects",
+            "HTML",
+            "Illustrator",
+            "InDesign",
+            "Photoshop",
+            "Premiere Pro"
+          ]
+        },
+        {
+          "resume": 18,
+          "wrongly_found": [],
+          "missed": [
+            "ATS",
+            "Outlook",
+            "Workday"
+          ]
+        },
+        {
+          "resume": 19,
+          "wrongly_found": [],
+          "missed": [
+            "Jira",
+            "PowerPoint",
+            "SQL"
+          ]
+        },
+        {
+          "resume": 20,
+          "wrongly_found": [],
+          "missed": [
+            "AWS",
+            "Azure",
+            "Excel",
+            "MITRE ATT&CK"
+          ]
+        }
+      ]
+    }
+  },
+  "ranking": {
+    "hidden_skills": 1015,
+    "top": 10,
+    "similar_jobs": 0.6729064039408867,
+    "same_field": 0.47389162561576353,
+    "most_common": 0.2935960591133005
+  }
+}

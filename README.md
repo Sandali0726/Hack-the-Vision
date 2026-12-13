@@ -11,8 +11,8 @@ combines them into one weekly plan that fits the hours a student really has.
 3. Finds the skills missing for a target job.
 4. Splits the student's weekly hours between study and career.
 
-**Status:** the app skeleton runs. The risk model, skill matching and planner
-are not built yet. See [docs/TASKS.md](docs/TASKS.md).
+**Status:** the risk model and skill matching work in the app. The planner is
+not built yet. See [docs/TASKS.md](docs/TASKS.md).
 
 ## Run it
 
@@ -28,7 +28,8 @@ streamlit run app.py
 ```
 
 On macOS or Linux, activate with `source .venv/bin/activate`.
-`python -m gradpath.risk` trains the model and works once Person A has built it.
+`python -m gradpath.risk` retrains the model and recreates its results.
+`python -m gradpath.skills` measures the skill matching and ranking.
 
 Run the tests with `python -m pytest`. Unbuilt parts show as skipped.
 
@@ -41,6 +42,8 @@ Run the tests with `python -m pytest`. Unbuilt parts show as skipped.
 | `gradpath/data.py` | Dataset loading and column choices |
 | `gradpath/risk.py` | Dropout-risk model |
 | `gradpath/skills.py` | Resume and job comparison |
+| `gradpath/skill_names.py` | Skill spellings and links |
+| `data/samples/` | Invented resumes for testing |
 | `gradpath/planner.py` | Weekly plan |
 | `scripts/download_data.py` | Downloads the datasets |
 | `docs/` | Task list, submission document, screenshots |

@@ -1,0 +1,276 @@
+[
+  {
+    "id": 1,
+    "split": "dev",
+    "job": "Software Developers",
+    "text": "Final-year computing student. Languages: Java, Python, C++. Built a booking system with Spring Boot and PostgreSQL. Version control with Git and GitHub. Looking for a role where I can react quickly to change.",
+    "skills": [
+      "C++",
+      "Git",
+      "GitHub",
+      "Java",
+      "PostgreSQL",
+      "Python",
+      "SQL",
+      "Spring",
+      "Spring Boot"
+    ]
+  },
+  {
+    "id": 2,
+    "split": "dev",
+    "job": "Data Scientists",
+    "text": "Skills\n- Python (pandas, NumPy, scikit-learn)\n- SQL\n- R\n- Tableau\nProject: churn model for a telecom company. Presented results in PowerPoint.",
+    "skills": [
+      "NumPy",
+      "PowerPoint",
+      "Python",
+      "R",
+      "SQL",
+      "Tableau",
+      "pandas",
+      "scikit-learn"
+    ]
+  },
+  {
+    "id": 3,
+    "split": "dev",
+    "job": "Web Developers",
+    "text": "Front-end developer. I use HTML5, CSS3, JS and ReactJS every day. Some Node and MongoDB on the side. No experience with Docker or Kubernetes yet.",
+    "skills": [
+      "CSS",
+      "HTML",
+      "JavaScript",
+      "MongoDB",
+      "NoSQL",
+      "Node.js",
+      "React"
+    ]
+  },
+  {
+    "id": 4,
+    "split": "dev",
+    "job": "Accountants and Auditors",
+    "text": "Accounts assistant. Grade: C in Mathematics. Used Quickbooks and MS Excel for monthly reconciliation, plus SAP FICO during my internship. Asked to finish reports ASAP.",
+    "skills": [
+      "Excel",
+      "QuickBooks",
+      "SAP"
+    ]
+  },
+  {
+    "id": 5,
+    "split": "dev",
+    "job": "Graphic Designers",
+    "text": "Freelance illustrator and poster artist. Photoshop, Illustrator, InDesign. Social posts in Canva. Contact: hello@figmafan.example",
+    "skills": [
+      "Canva",
+      "Illustrator",
+      "InDesign",
+      "Photoshop"
+    ]
+  },
+  {
+    "id": 6,
+    "split": "dev",
+    "job": "Civil Engineers",
+    "text": "Site engineer intern, Spring 2025. Drawings in AutoCAD and Civil3D. Quantity sheets in Excel. Gained access to live sites.",
+    "skills": [
+      "AutoCAD",
+      "Civil 3D",
+      "Excel"
+    ]
+  },
+  {
+    "id": 7,
+    "split": "dev",
+    "job": "Information Security Analysts",
+    "text": "SOC trainee. Monitored alerts in Splunk, ran Nessus scans, wrote PowerShell scripts on Windows. Configured pfSense firewalls. Home lab on Ubuntu Linux.",
+    "skills": [
+      "Firewalls",
+      "Linux",
+      "Nessus",
+      "PowerShell",
+      "Splunk"
+    ]
+  },
+  {
+    "id": 8,
+    "split": "dev",
+    "job": "Marketing Managers",
+    "text": "Ran campaigns on Facebook and TikTok. I excel at storytelling. Tracked leads in Salesforce and reported in MS Office.",
+    "skills": [
+      "Excel",
+      "PowerPoint",
+      "Salesforce"
+    ]
+  },
+  {
+    "id": 9,
+    "split": "dev",
+    "job": "Database Administrators",
+    "text": "Managed MS SQL Server and MySQL databases. Wrote T-SQL stored procedures and SSIS packages. Automated backups with bash scripts.",
+    "skills": [
+      "MySQL",
+      "SQL",
+      "SQL Server",
+      "SSIS",
+      "Shell scripting",
+      "T-SQL"
+    ]
+  },
+  {
+    "id": 10,
+    "split": "dev",
+    "job": "Human Resources Specialists",
+    "text": "HR intern. Posted jobs and screened applicants in our ATS. Kept employee records in BambooHR. Comfortable with Excel, Outlook and PowerPoint.",
+    "skills": [
+      "ATS",
+      "Excel",
+      "HRIS",
+      "Outlook",
+      "PowerPoint"
+    ]
+  },
+  {
+    "id": 11,
+    "split": "test",
+    "job": "Software Developers",
+    "text": "Backend engineer: golang, k8s, docker, aws (EC2, S3), terraform. Event pipelines in Kafka. CI with Jenkins. I would like to learn TypeScript.",
+    "skills": [
+      "AWS",
+      "Docker",
+      "Go",
+      "Jenkins",
+      "Kafka",
+      "Kubernetes",
+      "Terraform"
+    ]
+  },
+  {
+    "id": 12,
+    "split": "test",
+    "job": "Software Developers",
+    "text": "Second-year student. Wrote a small game in C# with Unity, and a REST API in Node.js. Team work in Jira. Go to every hackathon I can!",
+    "skills": [
+      "C#",
+      "JavaScript",
+      "Jira",
+      "Node.js",
+      "REST APIs"
+    ]
+  },
+  {
+    "id": 13,
+    "split": "test",
+    "job": "Data Scientists",
+    "text": "MSc Statistics. Thesis analysis done in R and SAS. Learning neural networks with PyTorch and Tensorflow. Dashboards: PowerBI. Data in Snowflake.",
+    "skills": [
+      "Power BI",
+      "PyTorch",
+      "Python",
+      "R",
+      "SAS",
+      "Snowflake",
+      "TensorFlow"
+    ]
+  },
+  {
+    "id": 14,
+    "split": "test",
+    "job": "Web Developers",
+    "text": "WordPress and PHP developer. jQuery, Vue, HTML/CSS. MySQL databases. Deploys with git. Not familiar with Angular.",
+    "skills": [
+      "CSS",
+      "Git",
+      "HTML",
+      "JavaScript",
+      "MySQL",
+      "PHP",
+      "SQL",
+      "Vue.js",
+      "WordPress",
+      "jQuery"
+    ]
+  },
+  {
+    "id": 15,
+    "split": "test",
+    "job": "Database Administrators",
+    "text": "Oracle DBA, 2 years. PL/SQL tuning, RHEL servers, shell scripting. Loaded data into Amazon Redshift with Airflow. Reports in Power BI and MS Access.",
+    "skills": [
+      "AWS",
+      "Access",
+      "Airflow",
+      "Linux",
+      "Oracle Database",
+      "PL/SQL",
+      "Power BI",
+      "Redshift",
+      "SQL",
+      "Shell scripting"
+    ]
+  },
+  {
+    "id": 16,
+    "split": "test",
+    "job": "Mechanical Engineers",
+    "text": "Design team lead, Formula Student. 3D modelling in Solidworks and Creo, 2D drawings in AutoCAD. Data plots in Python. Positive outlook and quick learner.",
+    "skills": [
+      "AutoCAD",
+      "Creo",
+      "Python",
+      "SolidWorks"
+    ]
+  },
+  {
+    "id": 17,
+    "split": "test",
+    "job": "Graphic Designers",
+    "text": "UI designer. Wireframes and prototypes in Figma. Edited short films using Premiere and After Effects. Basic HTML. Adobe Creative Suite user since school.",
+    "skills": [
+      "After Effects",
+      "Figma",
+      "HTML",
+      "Illustrator",
+      "InDesign",
+      "Photoshop",
+      "Premiere Pro"
+    ]
+  },
+  {
+    "id": 18,
+    "split": "test",
+    "job": "Human Resources Specialists",
+    "text": "Recruitment assistant. Scheduled interviews through Outlook and tracked candidates with an applicant tracking system. Updated Workday profiles. Reports in Google Sheets.",
+    "skills": [
+      "ATS",
+      "Outlook",
+      "Workday"
+    ]
+  },
+  {
+    "id": 19,
+    "split": "test",
+    "job": "Marketing Managers",
+    "text": "Brand executive. Wrote SQL queries to segment customers, planned sprints in JIRA, and built decks in Powerpoint. Never used Salesforce.",
+    "skills": [
+      "Jira",
+      "PowerPoint",
+      "SQL"
+    ]
+  },
+  {
+    "id": 20,
+    "split": "test",
+    "job": "Information Security Analysts",
+    "text": "Cyber security graduate. Mapped incidents to MITRE ATT&CK. Scripting in Python. Cloud labs on Azure and AWS. Strong spreadsheet skills (Excel). R. Perera was my supervisor.",
+    "skills": [
+      "AWS",
+      "Azure",
+      "Excel",
+      "MITRE ATT&CK",
+      "Python"
+    ]
+  }
+]

@@ -67,8 +67,11 @@ if submitted:
         skills_result = attempt("Skill gaps", skills.find_gaps, resume, job)
         if skills_result:
             st.write("**You have:** " + (", ".join(skills_result.matched) or "none found"))
-            for g in skills_result.gaps:
+            st.write("**Learn next:**")
+            for g in skills_result.gaps[:8]:
                 st.write(f"- {g.skill}")
+            if len(skills_result.gaps) > 8:
+                st.caption(f"{len(skills_result.gaps) - 8} less common skills not shown.")
 
     st.subheader("Your weekly plan")
     if risk_result and skills_result:

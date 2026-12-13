@@ -25,36 +25,38 @@ Swap names in once you agree who does what:
 ## Person A: risk model (`gradpath/risk.py`)
 
 Sunday
-- [ ] **A1** Explore the data: class counts, odd values, first-semester patterns
-- [ ] **A2** Set the target to Dropout versus everyone else. Hold back a 20% stratified test set
-- [ ] **A3** Train logistic regression in a pipeline with scaling. Save it to `MODEL_FILE`
+- [x] **A1** Explore the data: class counts, odd values, first-semester patterns
+- [x] **A2** Set the target to Dropout versus everyone else. Hold back a 20% stratified test set
+- [x] **A3** Train logistic regression in a pipeline with scaling. Save it to `MODEL_FILE`
 
 Monday
-- [ ] **A4** Compare with a tree-based model using cross-validation on training data only
-- [ ] **A5** Choose the model, then use the test set once. Report recall, precision, F1, ROC-AUC and a confusion matrix, next to an "always predict the majority" baseline
-- [ ] **A6** Build `predict_risk` with the strongest factors. For logistic regression, use coefficient x scaled value
-- [ ] **A7** Compare recall across `FAIRNESS_COLUMNS` groups
+- [x] **A4** Compare with a tree-based model using cross-validation on training data only
+- [x] **A5** Choose the model, then use the test set once. Report recall, precision, F1, ROC-AUC and a confusion matrix, next to an "always predict the majority" baseline
+- [x] **A6** Build `predict_risk` with the strongest factors. For logistic regression, use coefficient x scaled value
+- [x] **A7** Compare recall across `FAIRNESS_COLUMNS` groups
 
 Tuesday morning
-- [ ] **A8** Write document sections 6 and 7
+- [x] **A8** Write document sections 6 and 7
 
 Done when: the risk test passes and every reported number can be reproduced.
 
 ## Person B: career skills (`gradpath/skills.py`)
 
 Sunday
-- [ ] **B1** Pick about 10 jobs students want and find their O*NET titles
-- [ ] **B2** Look at the software skills for those jobs. Choose between `Element Name` (category) and `Workplace Example` (product)
-- [ ] **B3** Build `list_jobs`
+- [x] **B1** Pick about 10 jobs students want and find their O*NET titles
+- [x] **B2** Look at the software skills for those jobs. Choose between `Element Name` (category) and `Workplace Example` (product)
+- [x] **B3** Build `list_jobs`
 
 Monday
-- [ ] **B4** Match skills in resume text using whole words, so "R" does not match every letter r. Add common alternatives such as "JS" for JavaScript
-- [ ] **B5** Rank the gaps from 0 to 1, for example using `Hot Technology` and `In Demand`. Write down the rule
-- [ ] **B6** Hand-label 15 to 20 made-up resumes and measure matching precision and recall
-- [ ] **B7** If time allows, try TF-IDF or embeddings and compare them with simple matching
+- [x] **B4** Match skills in resume text using whole words, so "R" does not match every letter r. Add common alternatives such as "JS" for JavaScript
+- [x] **B5** Rank the gaps from 0 to 1, for example using `Hot Technology` and `In Demand`. Write down the rule
+- [x] **B6** Hand-label 15 to 20 made-up resumes and measure matching precision and recall
+- [x] **B7** If time allows, try TF-IDF or embeddings and compare them with simple matching
 
 Tuesday morning
-- [ ] **B8** Write document sections 8 and 9, then test the whole app
+- [x] **B8** Write document sections 8 and 9, then test the whole app
+
+- [ ] **B9** Have a teammate who has not read `skill_names.py` write and label 10 resumes. Add them to `data/samples/resumes.json` with `"split": "team"`, run `python -m gradpath.skills` and report the score, even if it is low
 
 Done when: both skill tests pass and the matching has measured results. Use invented resumes, never real people's.
 
@@ -62,7 +64,7 @@ Done when: both skill tests pass and the matching has measured results. Use inve
 
 Sunday
 - [ ] **C1** Run the app and learn how `app.py` connects the parts
-- [ ] **C2** Design the planning rule on paper and review it with the team
+- [x] **C2** Design the planning rule on paper and review it with the team (see "Planning rule" below)
 - [ ] **C3** Draft document sections 1 to 3
 
 Monday
@@ -121,3 +123,25 @@ Accountants and Auditors.
 
 - Registered Nurses has no skills marked "In Demand", so a ranking based only on that column would fail for it.
 - `Element Name` is a category ("Document management software"). `Workplace Example` is a product ("Adobe Acrobat"), which is closer to what people write in a resume.
+
+## Planning rule (agreed 13 December 2026)
+
+1. **Study share = 30% + (50% x risk).** Career gets the rest. Round study time to the nearest half hour.
+2. **Career skills:** one for every 2 career hours, with at least 1 and at most 2. Take them from the top of the gap list.
+3. **No skill gaps:** use the career time for a portfolio project.
+4. **Study activities:** prefer practice testing and several short sessions on different days.
+
+| Risk, 10 free hours | Study | Career | Career skills |
+|---|---|---|---|
+| 0% | 3 h | 7 h | 2 |
+| 50% | 5.5 h | 4.5 h | 2 |
+| 100% | 8 h | 2 h | 1 |
+
+Why:
+
+- **30% minimum:** about 12% of training students below the warning level still dropped out.
+- **80% maximum:** 72% of flagged training students dropped out, so they need a strong focus on study. We stop at 80% to keep a career goal.
+- **Few skills:** planning helped people with one goal but not several. The study compared one with six, so "2" is our choice. Dalton & Spiller (2012), https://doi.org/10.1086/664500
+- **Study methods:** practice testing and distributed practice were rated highest of ten techniques. Dunlosky et al. (2013), https://www.psychologicalscience.org/news/releases/which-study-strategies-make-the-grade.html
+
+The exact percentages are design choices. No study we found prescribes them.
