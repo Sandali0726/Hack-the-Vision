@@ -1,27 +1,98 @@
 # GradPath: project documentation
 
-Outline for the final PDF. Replace every _To write_ note before submitting.
+**One weekly plan for grades and career**
+
+SVC AI/ML Buildathon 2026 · Problem Statement 01: AI-Powered Education & Career Intelligence Platform
+
+**Team:** [TEAM: add all three full names]
+
+**Code:** https://github.com/Sandali0726/Hack-the-Vision
 
 ## 1. Project overview
-_To write (C): what GradPath does, who it helps and the main result, in under 150 words._
+
+Students often get academic warnings and career advice separately. A student who is falling behind may be told to learn three new skills, with no thought for how many hours they have.
+
+GradPath combines both. A student enters their first-semester results, resume, target job and free hours. GradPath then:
+
+1. estimates their dropout risk and shows the main factors
+2. finds the skills they are missing for the job
+3. builds one weekly plan that fits their free hours
+
+The higher the risk, the more time goes to studying.
+
+**Main results**
+
+- The risk model found 79% of the students who dropped out, in a test on 849 students it had not seen.
+- Our skill ranking recovered a hidden job skill 67% of the time, compared with 47% for a simpler method.
 
 ## 2. Problem statement
-Problem Statement 01: AI-Powered Education & Career Intelligence Platform.
 
-_To write (C): why separate academic and career advice fails students. Cite a source for any statistic._
+Many students do not finish their degree on time. The OECD reports that, on average, 43% of bachelor's students graduate within the expected length of their programme ([Education at a Glance 2025](https://www.oecd.org/en/publications/education-at-a-glance-2025_1c0d9c79-en/full-report/who-is-expected-to-complete-tertiary-education_a1099e2e.html)). [TEAM: open this link and confirm the 43% before submitting]
+
+Two kinds of help exist, but they are often separate:
+
+- **Academic warnings** say a student is at risk, but not what to do this week.
+- **Career tools** list missing skills, but ignore whether the student is passing.
+
+Both compete for the same limited free time. **The problem we chose is how a student should split that time.**
+
+[TEAM: add two or three sentences from your own experience or from students you know. This is the part only you can write.]
 
 ## 3. Proposed solution
-_To write (C): follow one example student from form to plan._
+
+GradPath turns a student's results and career goal into one plan. Here is one example.
+
+**The student** passed 3 of 6 units with an average of 12 out of 20. They want to be an accountant, know QuickBooks and Excel, and have 10 free hours a week.
+
+1. **Risk:** GradPath estimates a 54% dropout risk. The main reason is the small share of units passed.
+2. **Skills:** they already have QuickBooks and Excel. SAP is the most important missing skill.
+3. **Plan:** 5.5 hours go to study and 4.5 to career.
+
+| Type | Activity | Hours |
+|---|---|---|
+| Study | Take practice tests for the units not passed, in 4 sessions | 5.5 |
+| Career | Learn SAP, in 2 sessions | 2.5 |
+| Career | Learn Outlook, in 2 sessions | 2 |
+
+With the same 10 hours, our low-risk example student gets 3.5 hours of study and our high-risk example gets 7.5. Section 10 shows both.
+
+**What makes it different:** the risk score and the skill gaps are not two separate reports. They lead to one decision about the student's time.
 
 ## 4. System architecture
-_To write (C): diagram and a short explanation of each part._
+
+![How GradPath works](architecture.png)
+
+| Part | File | What it does |
+|---|---|---|
+| Web app | `app.py` | Shows the form and the results |
+| Risk model | `gradpath/risk.py` | Estimates the risk and explains it |
+| Skill matching | `gradpath/skills.py` | Compares the resume with the target job |
+| Planner | `gradpath/planner.py` | Turns both results into a weekly plan |
+| Shared data shapes | `gradpath/contracts.py` | Defines what each part passes to the next |
+
+The shared data shapes also reject impossible values, such as an average above 20. This let each part be built and tested separately.
+
+Everything runs on one computer. The risk model is trained once and saved, so the app does not retrain it for each student. The app does not save student data.
 
 ## 5. Technologies and tools used
-_To write (C): each tool and why it was chosen. Include the AI tools the team used and what for._
+
+| Tool | Why we used it |
+|---|---|
+| Python 3.12 | One language for the data, the models and the app |
+| pandas and NumPy | Reading and preparing the data |
+| scikit-learn | Logistic regression, random forest, TF-IDF and evaluation |
+| Streamlit | A simple web app written in Python |
+| Matplotlib | Result charts |
+| pytest | Automated tests |
+| Git and GitHub | Sharing code and tracking changes |
+
+### Use of AI tools
+
+We used Claude Code, an AI coding assistant. It wrote the first versions of the code, tests and this document, and it helped research the planning rule. The team chose the problem statement and target idea, and reviewed the options for the planning rule.
+
+[TEAM: make this section true and specific before submitting. List what each member changed, tested or rewrote. Do not submit this paragraph if it no longer matches what happened.]
 
 ## 6. Implementation methodology
-
-_To write (C): how the planner was built and tested._
 
 ### Risk model
 
@@ -47,6 +118,35 @@ _To write (C): how the planner was built and tested._
 
 **Automated tests.** These cover real skills, ordinary words that look like skills, and the ranking of all 11 jobs.
 
+### Planner
+
+**The rule.** Study share = 30% + (50% x risk). Career gets the rest.
+
+| Risk, 10 free hours | Study | Career | Career skills |
+|---|---|---|---|
+| 0% | 3 h | 7 h | 2 |
+| 50% | 5.5 h | 4.5 h | 2 |
+| 100% | 8 h | 2 h | 1 |
+
+**Why at least 30% study?** About 12% of the training students below the warning level still dropped out.
+
+**Why at most 80%?** 72% of flagged training students dropped out, so they need a strong focus on study. We stop at 80% so that every student keeps a career goal.
+
+**Why so few activities?** Planning in detail helped people with one goal, but not people with several (Dalton & Spiller, 2012). That study compared one goal with six, so our limit of two career skills is our own choice.
+
+**Why practice tests and several sessions?** A review of ten study methods rated practice testing and spreading study over time the highest (Dunlosky et al., 2013).
+
+These percentages are design choices. We found no study that gives exact numbers.
+
+**Patterns are not always advice.** The model links taking fewer units with higher risk. The planner does not tell a struggling student to take more units, because that could make things worse. It gives specific advice only for units passed and the first-semester average.
+
+**Automated tests.** These check that the hours always add up, that higher risk never means less study time, and that students are not told to change the past, such as their admission grade.
+
+**Sources**
+
+- Dalton, A. N., & Spiller, S. A. (2012). Too Much of a Good Thing: The Benefits of Implementation Intentions Depend on the Number of Goals. *Journal of Consumer Research*, 39(3), 600-614. https://doi.org/10.1086/664500
+- Dunlosky, J., Rawson, K. A., Marsh, E. J., Nathan, M. J., & Willingham, D. T. (2013). Improving Students' Learning With Effective Learning Techniques. *Psychological Science in the Public Interest*. [Summary](https://www.psychologicalscience.org/news/releases/which-study-strategies-make-the-grade.html)
+
 ## 7. AI/ML model details
 
 ### Part 1: risk model
@@ -58,7 +158,7 @@ _To write (C): how the planner was built and tested._
 - Tuition and debt status: students who have already left may stop paying, so these could reveal the outcome.
 - Gender, age and international status: never used to predict, only to check for unequal errors.
 
-### Models compared (training students)
+#### Models compared (training students)
 
 | Model | ROC-AUC | Average precision |
 |---|---|---|
@@ -67,7 +167,7 @@ _To write (C): how the planner was built and tested._
 
 Random forest scored slightly higher, but within our one-standard-deviation rule. We chose logistic regression because each prediction can be explained exactly.
 
-### Results on 849 test students
+#### Results on 849 test students
 
 A student is flagged when the risk is 30.6% or higher. This level gave the best F1 on training students.
 
@@ -92,11 +192,11 @@ The model found 212 of 269 dropouts, missed 57, and wrongly flagged 101 of 580 o
 
 Predicted percentages stay close to what happened (Brier score 0.123), so the app can show the risk as a percentage.
 
-### How explanations work
+#### How explanations work
 
 Each factor's impact is its model weight multiplied by how far the student is from the average training student. The app shows up to four factors, strongest first. The share of units passed has by far the largest weight. Explanations describe patterns in the data, not causes.
 
-### Errors by group
+#### Errors by group
 
 | Group | Students | Dropouts | Recall | False alarms |
 |---|---|---|---|---|
@@ -109,7 +209,7 @@ Each factor's impact is its model weight multiplied by how far the student is fr
 
 Errors are not equal. The model misses more women and younger students who drop out, and wrongly flags more men. The international group is too small to judge. This is one reason GradPath should only offer support, never make decisions about students.
 
-### Known weaknesses
+#### Known weaknesses
 
 - It misses about one in five dropouts, and about one in three among students who passed at least one unit.
 - It was trained on one public dataset and has not been tested on students elsewhere.
@@ -148,11 +248,11 @@ This part uses rules, not a trained model. We compared it with searching for O*N
 
 **The perfect score is not independent evidence.** The same author wrote the resumes, the labels and the rules. Expect a lower score on real resumes.
 
-_To do (team): add resumes written by someone who has not read the rules, with `"split": "team"`, and report that score here._
+[TEAM: add the score from task B9, using resumes written by someone who has not read the rules]
 
 Every skills number comes from `docs/results/skills_metrics.json`, created by running `python -m gradpath.skills`. The 12 and 20 job results come from changing `NEIGHBOURS`.
 
-### Known weaknesses of the skills part
+#### Known weaknesses of the skills part
 
 - It finds skill names, not how good the student is.
 - Only software skills are covered, not communication or other people skills.
@@ -187,19 +287,54 @@ The two public datasets describe different people and places. We never claim tha
 
 ## 9. API integrations
 
-GradPath does not call any external API. It uses open datasets that are downloaded once, and both models run on the same computer as the app.
+GradPath does not call any external API. It uses open datasets that are downloaded once, and the model runs on the same computer as the app.
 
 - **Privacy:** grades and resumes are not sent to another company.
 - **Cost:** there are no keys or usage fees.
-- **Reliability:** after setup, the app does not depend on an outside service.
+- **Reliability:** after setup, the app does not need an outside service.
 
 The setup script downloads the data from the UCI and O*NET websites.
 
 ## 10. Screenshots of the application
-_To write (C): form, risk result, skill gaps, plan, and a low-risk versus high-risk comparison._
+
+All three students are invented, and each has 10 free hours a week.
+
+**Figure 1. The student form**
+
+![The student form](screenshots/1-form.png)
+
+**Figure 2. Medium risk (54%), future accountant**
+
+![Results for a medium-risk student](screenshots/2-medium-risk.png)
+
+**Figure 3. Low risk (7%), future data scientist.** Most time goes to career skills. "No experience with R" is understood, so R is listed as a skill to learn.
+
+![Results for a low-risk student](screenshots/3-low-risk.png)
+
+**Figure 4. High risk (94%), future graphic designer.** Most time goes to study, with one career skill.
+
+![Results for a high-risk student](screenshots/4-high-risk.png)
 
 ## 11. Challenges faced
-_To write (everyone): real problems you hit and how you solved them._
+
+**A grade of zero was misleading.** In the data, an average of 0 means the student passed nothing, not that they scored 0. At first this hid the effect of grades. We now treat these students separately, and better grades lower the risk as expected.
+
+**Some students were too easy to predict.** Students who passed nothing mostly dropped out, which made the results look better. We also report results without them. Recall falls from 79% to 66%, which is closer to the hard part of the problem.
+
+**The first skill ranking gave poor advice.** It told accountants to learn PowerPoint before QuickBooks. We now compare each job with its 8 most similar jobs and place job tools above office basics.
+
+**Skill names are also ordinary words.** Early versions read "React quickly under pressure" as the React library. We added checks on the surrounding words and turned each mistake into a test.
+
+**Our resume test was too easy.** The same author wrote the resumes, labels and rules, so a perfect score proved little. We added a ranking test based on O*NET's own data.
+
+[TEAM: add the challenges you faced yourselves, and cut any above that you cannot explain]
 
 ## 12. Future enhancements
-_To write (C): for example PDF resumes, interview practice, college accounts, local student data._
+
+- **Test with local students.** Work with a college to check the model on its own data before anyone relies on it.
+- **Learn what helps.** Follow whether students who use the plan improve. We have not measured this yet.
+- **Reduce unequal errors.** Find out why the model misses more women and younger students, and correct it.
+- **Read PDF resumes.** Students must paste text today.
+- **Cover more jobs and skills,** including people skills such as communication, and job data from other countries.
+- **Track progress.** Let students mark activities as done and update next week's plan.
+- **Connect students with support,** such as tutors or advisers, when the risk is high.

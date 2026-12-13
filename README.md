@@ -11,8 +11,7 @@ combines them into one weekly plan that fits the hours a student really has.
 3. Finds the skills missing for a target job.
 4. Splits the student's weekly hours between study and career.
 
-**Status:** the risk model and skill matching work in the app. The planner is
-not built yet. See [docs/TASKS.md](docs/TASKS.md).
+**Status:** the risk model, skill matching and weekly planner all work in the app. See [docs/TASKS.md](docs/TASKS.md).
 
 ## Run it
 

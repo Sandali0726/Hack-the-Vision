@@ -68,13 +68,13 @@ Sunday
 - [ ] **C3** Draft document sections 1 to 3
 
 Monday
-- [ ] **C4** Build `build_plan`. Use the risk factors to choose study activities and the top gaps to choose career activities
-- [ ] **C5** Connect everything and test three students: low, medium and high risk
+- [x] **C4** Build `build_plan`. Use the risk factors to choose study activities and the top gaps to choose career activities
+- [x] **C5** Connect everything and test three students: low, medium and high risk
 - [ ] **C6** Draw the architecture diagram. Write sections 4 and 5
 
 Tuesday morning
 - [ ] **C7** Take up to 8 screenshots (PNG or JPG, under 5 MB each)
-- [ ] **C8** Finish the README, sections 10 to 12 and the final PDF (under 10 MB)
+- [ ] **C8** Resolve every `[TEAM: ...]` note in the document, rewrite it in your own words, then run `python scripts/build_pdf.py`
 
 Done when: all planner tests pass and a new student can go from form to plan without help.
 

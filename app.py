@@ -71,7 +71,7 @@ if submitted:
             for g in skills_result.gaps[:8]:
                 st.write(f"- {g.skill}")
             if len(skills_result.gaps) > 8:
-                st.caption(f"{len(skills_result.gaps) - 8} less common skills not shown.")
+                st.caption(f"Less common skills not shown: {len(skills_result.gaps) - 8}")
 
     st.subheader("Your weekly plan")
     if risk_result and skills_result:
@@ -79,8 +79,8 @@ if submitted:
         if plan:
             st.table(
                 [
-                    {"Type": p.category, "Activity": p.activity,
-                     "Hours": p.hours, "Why": p.reason}
+                    {"Type": p.category.title(), "Activity": p.activity,
+                     "Hours": f"{p.hours:g}", "Why": p.reason}
                     for p in plan
                 ]
             )
