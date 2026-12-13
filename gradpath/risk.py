@@ -255,6 +255,37 @@ def _check(student: StudentInput) -> None:
         raise ValueError("Enter your first-semester average.")
 
 
+def _student_features(student: StudentInput) -> pd.DataFrame:
+    return build_features(pd.DataFrame([{name: getattr(student, name) for name in FEATURES}]))
+
+
+def warning_level() -> float:
+    """Return the risk at which a student counts as flagged."""
+    return _load()["threshold"]
+
+
+def unusual_inputs(student: StudentInput) -> list[str]:
+    """Return the inputs outside the range seen in training."""
+    _check(student)
+    saved, X = _load(), _student_features(student).iloc[0]
+    return [LABELS[c] for c in X.index if not saved["low"][c] <= X[c] <= saved["high"][c]]
+
+
+def compare_to_typical(student: StudentInput) -> dict[str, tuple[str, str]]:
+    """Return {factor: (this student's value, average training student's value)}."""
+    _check(student)
+    X = _student_features(student).iloc[0]
+    typical = dict(zip(X.index, _load()["model"][0].mean_))
+
+    def show(column, value):
+        return f"{value:.0%}" if column.endswith("_share") else f"{value:.1f}"
+
+    rows = {LABELS[c]: (show(c, X[c]), show(c, typical[c])) for c in X.index}
+    if student.units_approved == 0:
+        rows[LABELS["average"]] = ("No units passed", show("average", typical["average"]))
+    return rows
+
+
 def predict_risk(student: StudentInput) -> RiskResult:
     """Return the dropout risk and the strongest factors behind it.
 
@@ -263,9 +294,8 @@ def predict_risk(student: StudentInput) -> RiskResult:
     """
     _check(student)
     saved = _load()
-    raw = pd.DataFrame([{name: getattr(student, name) for name in FEATURES}])
-    # Keep inputs inside the range the model has seen.
-    X = build_features(raw).clip(saved["low"], saved["high"], axis=1)
+    # Keep inputs inside the range the model has seen. See unusual_inputs().
+    X = _student_features(student).clip(saved["low"], saved["high"], axis=1)
 
     scaler, logistic = saved["model"]
     impacts = logistic.coef_[0] * scaler.transform(X)[0]

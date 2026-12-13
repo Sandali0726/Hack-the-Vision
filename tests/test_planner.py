@@ -65,3 +65,21 @@ def test_step_4_hours_are_half_hour_blocks_and_add_up(hours, probability):
 
 def test_every_item_has_a_reason():
     assert all(i.reason.strip() for i in plan(0.6, 10))
+
+
+@pytest.mark.parametrize("probability", [0, 0.5, 1])
+def test_one_free_hour_still_covers_both(probability):
+    items = plan(probability, 1)
+    assert hours_for(items, "study") == hours_for(items, "career") == 0.5
+
+
+@pytest.mark.parametrize("hours", [1, 3, 10, 25, 40])
+@pytest.mark.parametrize("probability", [0, 0.5, 1])
+def test_schedule_matches_the_plan(hours, probability):
+    items = plan(probability, hours)
+    sessions = planner.make_schedule(items)
+    for item in items:
+        mine = [s for s in sessions if s.activity == item.activity]
+        assert sum(s.hours for s in mine) == pytest.approx(item.hours)
+        assert len({s.day for s in mine}) == len(mine)  # never twice in one day
+        assert all(s.hours > 0 for s in mine)

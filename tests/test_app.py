@@ -1,0 +1,86 @@
+"""Uses the whole app the way a student would."""
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from gradpath import skills
+from gradpath.data import MODEL_FILE, SOFTWARE_SKILLS_CSV
+
+pytestmark = pytest.mark.skipif(
+    not (MODEL_FILE.exists() and SOFTWARE_SKILLS_CSV.exists()), reason="Needs model and data"
+)
+APP = str(Path(__file__).resolve().parent.parent / "app.py")
+
+
+@pytest.fixture
+def app():
+    return AppTest.from_file(APP, default_timeout=60).run()
+
+
+def submit(app, **answers):
+    for key, value in answers.items():
+        next(w for kind in (app.number_input, app.selectbox, app.text_area, app.slider)
+             for w in kind if w.key == key).set_value(value)
+    button = next(b for b in app.button if b.label == "Build my plan")
+    button.click().run()
+    assert not app.exception
+    return app
+
+
+def text(app):
+    return " ".join(m.value for m in app.markdown)
+
+
+@pytest.mark.parametrize("sample, risk", [(1, "54%"), (2, "7%"), (3, "94%")])
+def test_sample_students(app, sample, risk):
+    box = next(s for s in app.selectbox if s.key == "sample")
+    box.set_value(box.options[sample]).run()
+    assert submit(app).metric[0].value == risk
+    assert not app.error
+
+
+def test_results_stay_when_another_widget_changes(app):
+    submit(app)
+    app.run()
+    assert app.metric
+
+
+@pytest.mark.parametrize("answers", [
+    {"approved": 9}, {"evaluations": 1}, {"average": 0.0},
+])
+def test_impossible_answers_show_an_error_and_no_old_results(app, answers):
+    submit(app)
+    submit(app, **answers)
+    assert len(app.error) == 1
+    assert not app.metric
+
+
+def test_unusual_values_are_pointed_out(app):
+    submit(app, admission=60.0)
+    assert any("admission grade" in w.value for w in app.warning)
+
+
+def test_empty_resume_gives_guidance_not_careers(app):
+    submit(app, resume="")
+    assert any("Add more skills" in i.value for i in app.info)
+
+
+def test_second_submission_replaces_the_first(app):
+    submit(app, resume="Photoshop", job="Graphic Designers")
+    submit(app, resume="AutoCAD", job="Civil Engineers")
+    assert "Photoshop" not in text(app)
+    assert "AutoCAD" in text(app)
+
+
+@pytest.mark.parametrize("part", ["gradpath.risk._load", "gradpath.skills.load_software_skills"])
+def test_missing_files_show_setup_help(app, monkeypatch, part):
+    def missing():
+        raise FileNotFoundError("Run the setup first.")
+
+    skills.job_skills.cache_clear()
+    skills._job_table.cache_clear()
+    monkeypatch.setattr(part, missing)
+    submit(app)
+    assert app.error[0].value == "Run the setup first."
+    assert not app.metric

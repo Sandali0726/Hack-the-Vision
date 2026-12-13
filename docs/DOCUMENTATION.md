@@ -16,7 +16,8 @@ GradPath combines both. A student enters their first-semester results, resume, t
 
 1. estimates their dropout risk and shows the main factors
 2. finds the skills they are missing for the job
-3. builds one weekly plan that fits their free hours
+3. suggests up to three careers that fit the skills they already have
+4. builds a day-by-day plan that fits their free hours
 
 The higher the risk, the more time goes to studying.
 
@@ -54,6 +55,8 @@ GradPath turns a student's results and career goal into one plan. Here is one ex
 | Career | Learn SAP, in 2 sessions | 2.5 |
 | Career | Learn Outlook, in 2 sessions | 2 |
 
+The app places these sessions on days from Monday to Saturday, with one clear task for each.
+
 With the same 10 hours, our low-risk example student gets 3.5 hours of study and our high-risk example gets 7.5. Section 10 shows both.
 
 **What makes it different:** the risk score and the skill gaps are not two separate reports. They lead to one decision about the student's time.
@@ -66,8 +69,9 @@ With the same 10 hours, our low-risk example student gets 3.5 hours of study and
 |---|---|---|
 | Web app | `app.py` | Shows the form and the results |
 | Risk model | `gradpath/risk.py` | Estimates the risk and explains it |
-| Skill matching | `gradpath/skills.py` | Compares the resume with the target job |
-| Planner | `gradpath/planner.py` | Turns both results into a weekly plan |
+| Resume reader | `gradpath/resume.py` | Gets the text from an uploaded PDF |
+| Skill matching | `gradpath/skills.py` | Compares the resume with the target job and suggests careers |
+| Planner | `gradpath/planner.py` | Turns both results into a day-by-day plan |
 | Shared data shapes | `gradpath/contracts.py` | Defines what each part passes to the next |
 
 The shared data shapes also reject impossible values, such as an average above 20. This let each part be built and tested separately.
@@ -82,7 +86,8 @@ Everything runs on one computer. The risk model is trained once and saved, so th
 | pandas and NumPy | Reading and preparing the data |
 | scikit-learn | Logistic regression, random forest, TF-IDF and evaluation |
 | Streamlit | A simple web app written in Python |
-| Matplotlib | Result charts |
+| pypdf | Reading PDF resumes |
+| Matplotlib and Altair | Charts in this document and in the app |
 | pytest | Automated tests |
 | Git and GitHub | Sharing code and tracking changes |
 
@@ -108,11 +113,15 @@ We used Claude Code, an AI coding assistant. It wrote the first versions of the 
 
 **Automated tests.** These check that passing more units or scoring higher lowers the risk, that impossible inputs are rejected, that the factors add up to the prediction, and that no excluded column is used.
 
+**Unusual inputs.** The model only knows the range of values in its training data. If a student is outside it, the app says which values are unusual and asks them to treat the risk with extra care.
+
 ### Skill matching
 
 **Choosing skills.** For 11 jobs, we use the software skills O*NET marks as "In Demand". We tried its "Hot Technology" mark too, but that covers too much: it lists Perl for data scientists. We removed five vague or umbrella entries, such as "Web application software".
 
 **Finding skills in a resume.** We look for whole words and common spellings, such as "k8s" for Kubernetes. Some skills are ordinary words (Go, R, Excel, Spring), so the matcher also checks the words around them. "Go to every event" and "Grade: C" are not skills. Sentences such as "no experience with Docker" are ignored. Some skills count as evidence of others: MySQL shows SQL.
+
+**Reading PDF resumes.** Students can upload a PDF or paste text. PDFs often break a sentence over two lines, so the app joins those lines again. Otherwise, "No experience with" on one line and "Docker" on the next would count as knowing Docker. Files that are too large, damaged, scanned or protected by a password get a clear message.
 
 **Ranking what to learn next.** See section 7.
 
@@ -128,6 +137,8 @@ We used Claude Code, an AI coding assistant. It wrote the first versions of the 
 | 50% | 5.5 h | 4.5 h | 2 |
 | 100% | 8 h | 2 h | 1 |
 
+**From hours to days.** Each activity is split into sessions of about 1.5 hours on different days, choosing the days that keep the busiest day lightest. With very many free hours, sessions get longer. Sunday stays free. Tasks move from first attempt to practice to review. Students with at least one free hour always get both study and career time.
+
 **Why at least 30% study?** About 12% of the training students below the warning level still dropped out.
 
 **Why at most 80%?** 72% of flagged training students dropped out, so they need a strong focus on study. We stop at 80% so that every student keeps a career goal.
@@ -136,7 +147,7 @@ We used Claude Code, an AI coding assistant. It wrote the first versions of the 
 
 **Why practice tests and several sessions?** A review of ten study methods rated practice testing and spreading study over time the highest (Dunlosky et al., 2013).
 
-These percentages are design choices. We found no study that gives exact numbers.
+These percentages are design choices. We found no study that gives exact numbers. The planner is a set of rules that uses the model's output. It is not a trained model.
 
 **Patterns are not always advice.** The model links taking fewer units with higher risk. The planner does not tell a struggling student to take more units, because that could make things worse. It gives specific advice only for units passed and the first-semester average.
 
@@ -237,7 +248,22 @@ O*NET only says whether a skill is in demand for a job, not how important it is.
 
 Using 12 or 20 similar jobs gave almost the same result (67.6% and 66.6%).
 
-### Part 3: finding skills in resumes
+### Part 3: career suggestions
+
+We compare the student's whole set of skills with each of our 11 jobs, using the same TF-IDF weights and cosine similarity. The app shows up to three jobs. The first must share at least one job-specific skill with the student, and the others at least two. Excel, PowerPoint and Outlook do not count. If the resume shows too little, the app asks for more detail instead of guessing.
+
+**Does it work?** We took 30% of a job's skills at random and checked whether that job was suggested. We repeated this 200 times for each job, 2,200 times in total.
+
+| Method | Right job first | Right job in top three |
+|---|---|---|
+| Skill mix (chosen) | 88.4% | 89.5% |
+| Share of the job's skills covered | 81.7% | 96.8% |
+
+Our method puts the right job first more often. It has the lower top-three score because it leaves out weak matches, while the other method always gives three. We chose fewer, stronger suggestions.
+
+**This test is easier than real life,** because the skills come from each job's own O*NET list. The result compares the two methods. It does not predict accuracy on real resumes, and a suggestion is not a chance of being hired.
+
+### Part 4: finding skills in resumes
 
 This part uses rules, not a trained model. We compared it with searching for O*NET's exact skill names on 20 invented resumes.
 
@@ -252,11 +278,14 @@ This part uses rules, not a trained model. We compared it with searching for O*N
 
 Every skills number comes from `docs/results/skills_metrics.json`, created by running `python -m gradpath.skills`. The 12 and 20 job results come from changing `NEIGHBOURS`.
 
+**PDF check.** We saved the 20 resumes as PDFs in five page layouts and compared the skills found with those from the pasted text. We fixed line-break problems using the first two layouts, where all 40 PDFs now match. In the three layouts we had not used, 59 of 60 match. We made all of these PDFs with one browser, so files from other programs may behave differently.
+
 #### Known weaknesses of the skills part
 
 - It finds skill names, not how good the student is.
 - Only software skills are covered, not communication or other people skills.
 - O*NET describes jobs in the United States. Demand may differ elsewhere.
+- Scanned PDFs cannot be read. In very narrow columns, a split sentence can be misread.
 - Unusual spellings, spelling mistakes and languages other than English are missed.
 
 ## 8. Dataset information
@@ -303,17 +332,29 @@ All three students are invented, and each has 10 free hours a week.
 
 ![The student form](screenshots/1-form.png)
 
-**Figure 2. Medium risk (54%), future accountant**
+**Figure 2. Medium risk (54%), future accountant: the week**
 
-![Results for a medium-risk student](screenshots/2-medium-risk.png)
+![Weekly plan for a medium-risk student](screenshots/2-medium-week.png)
 
-**Figure 3. Low risk (7%), future data scientist.** Most time goes to career skills. "No experience with R" is understood, so R is listed as a skill to learn.
+**Figure 3. The same student: what affects the risk**
 
-![Results for a low-risk student](screenshots/3-low-risk.png)
+![Risk factors for a medium-risk student](screenshots/3-medium-grades.png)
 
-**Figure 4. High risk (94%), future graphic designer.** Most time goes to study, with one career skill.
+**Figure 4. The same student: skills and careers**
 
-![Results for a high-risk student](screenshots/4-high-risk.png)
+![Career results for a medium-risk student](screenshots/4-medium-career.png)
+
+**Figure 5. Low risk (7%), future data scientist.** Most time goes to career skills.
+
+![Weekly plan for a low-risk student](screenshots/5-low-week.png)
+
+**Figure 6. High risk (94%), future graphic designer.** Most time goes to study, with one career skill.
+
+![Weekly plan for a high-risk student](screenshots/6-high-week.png)
+
+**Figure 7. The low-risk student: skills and careers.** "No experience with R" is understood, so R is listed as a skill to learn.
+
+![Career results for a low-risk student](screenshots/7-low-career.png)
 
 ## 11. Challenges faced
 
@@ -325,6 +366,10 @@ All three students are invented, and each has 10 free hours a week.
 
 **Skill names are also ordinary words.** Early versions read "React quickly under pressure" as the React library. We added checks on the surrounding words and turned each mistake into a test.
 
+**Career suggestions were too generous.** A data student was shown Mechanical Engineer because both use Python. We now need two shared job-specific skills for every suggestion after the first.
+
+**PDFs changed the meaning of sentences.** A line break after "No experience with" made the app credit students with skills they said they did not have. We found this by comparing PDFs with pasted text, and now join split lines.
+
 **Our resume test was too easy.** The same author wrote the resumes, labels and rules, so a perfect score proved little. We added a ranking test based on O*NET's own data.
 
 [TEAM: add the challenges you faced yourselves, and cut any above that you cannot explain]
@@ -334,7 +379,7 @@ All three students are invented, and each has 10 free hours a week.
 - **Test with local students.** Work with a college to check the model on its own data before anyone relies on it.
 - **Learn what helps.** Follow whether students who use the plan improve. We have not measured this yet.
 - **Reduce unequal errors.** Find out why the model misses more women and younger students, and correct it.
-- **Read PDF resumes.** Students must paste text today.
+- **Read scanned resumes** and Word files. Today the app reads PDFs with selectable text.
 - **Cover more jobs and skills,** including people skills such as communication, and job data from other countries.
 - **Track progress.** Let students mark activities as done and update next week's plan.
 - **Connect students with support,** such as tutors or advisers, when the risk is high.

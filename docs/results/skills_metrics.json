@@ -265,5 +265,17 @@
     "similar_jobs": 0.6729064039408867,
     "same_field": 0.47389162561576353,
     "most_common": 0.2935960591133005
+  },
+  "careers": {
+    "profiles": 2200,
+    "share_of_skills_shown": 0.3,
+    "skill_mix": {
+      "first": 0.8836363636363637,
+      "top_3": 0.8945454545454545
+    },
+    "skill_coverage": {
+      "first": 0.8172727272727273,
+      "top_3": 0.9677272727272728
+    }
   }
 }

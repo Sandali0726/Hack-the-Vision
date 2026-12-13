@@ -66,6 +66,25 @@ class SkillsResult:
 
 
 @dataclass(frozen=True)
+class JobMatch:
+    job: str
+    fit: float  # 0-1, how close the student's skill mix is to the job's
+    matched: list[str]
+    total: int  # how many skills we check for this job
+
+
+@dataclass(frozen=True)
+class Session:
+    """One block of work on one day."""
+
+    day: str
+    category: str  # "study" or "career"
+    activity: str
+    task: str
+    hours: float
+
+
+@dataclass(frozen=True)
 class PlanItem:
     category: str  # "study" or "career"
     activity: str

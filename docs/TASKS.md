@@ -65,15 +65,17 @@ Done when: both skill tests pass and the matching has measured results. Use inve
 Sunday
 - [ ] **C1** Run the app and learn how `app.py` connects the parts
 - [x] **C2** Design the planning rule on paper and review it with the team (see "Planning rule" below)
-- [ ] **C3** Draft document sections 1 to 3
+- [x] **C3** Draft document sections 1 to 3
 
 Monday
 - [x] **C4** Build `build_plan`. Use the risk factors to choose study activities and the top gaps to choose career activities
 - [x] **C5** Connect everything and test three students: low, medium and high risk
-- [ ] **C6** Draw the architecture diagram. Write sections 4 and 5
+- [x] **C9** Add career suggestions, a daily schedule, sample students and a plan download
+- [x] **C10** Read PDF resumes
+- [x] **C6** Draw the architecture diagram. Write sections 4 and 5
 
 Tuesday morning
-- [ ] **C7** Take up to 8 screenshots (PNG or JPG, under 5 MB each)
+- [x] **C7** Take up to 8 screenshots (PNG or JPG, under 5 MB each)
 - [ ] **C8** Resolve every `[TEAM: ...]` note in the document, rewrite it in your own words, then run `python scripts/build_pdf.py`
 
 Done when: all planner tests pass and a new student can go from form to plan without help.
@@ -130,6 +132,7 @@ Accountants and Auditors.
 2. **Career skills:** one for every 2 career hours, with at least 1 and at most 2. Take them from the top of the gap list.
 3. **No skill gaps:** use the career time for a portfolio project.
 4. **Study activities:** prefer practice testing and several short sessions on different days.
+5. **Daily schedule:** sessions of about 1.5 hours, Monday to Saturday. With one or more free hours, both study and career get time.
 
 | Risk, 10 free hours | Study | Career | Career skills |
 |---|---|---|---|

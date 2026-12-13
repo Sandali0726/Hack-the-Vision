@@ -75,3 +75,33 @@ def test_shown_names_are_unique():
     names = [shown for shown, _ in SKILLS.values()]
     assert len(names) == len(set(names))
     assert not UMBRELLAS & set(SKILLS)
+
+
+@needs_data
+@pytest.mark.parametrize("resume, job", [
+    ("Python, SQL, R, Tableau", "Data Scientists"),
+    ("AutoCAD, Civil 3D, MicroStation", "Civil Engineers"),
+    ("Photoshop, Illustrator, Figma", "Graphic Designers"),
+])
+def test_careers_fit_the_resume(resume, job):
+    assert skills.recommend_jobs(resume)[0].job == job
+
+
+@needs_data
+@pytest.mark.parametrize("resume", ["", "I like music", "Excel, PowerPoint and Outlook"])
+def test_no_career_is_suggested_without_job_skills(resume):
+    assert skills.recommend_jobs(resume) == []
+
+
+@needs_data
+def test_one_shared_skill_is_not_enough_for_a_second_career():
+    jobs = [m.job for m in skills.recommend_jobs("Python (pandas), SQL, Excel")]
+    assert jobs[0] == "Data Scientists"
+    assert "Mechanical Engineers" not in jobs
+
+
+@pytest.mark.parametrize("resume, skill", [
+    ("Built with Spring\nBoot", "Spring Boot"), ("Premiere and After\nEffects", "After Effects"),
+])
+def test_skills_split_over_two_lines_are_found(resume, skill):
+    assert skill in skills.find_skills(resume)

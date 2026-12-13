@@ -9,9 +9,21 @@ combines them into one weekly plan that fits the hours a student really has.
 1. Estimates dropout risk from first-semester results.
 2. Shows the main reasons behind the estimate.
 3. Finds the skills missing for a target job.
-4. Splits the student's weekly hours between study and career.
+4. Suggests careers that fit the student's current skills.
+5. Builds a day-by-day plan that balances study and career.
 
-**Status:** the risk model, skill matching and weekly planner all work in the app. See [docs/TASKS.md](docs/TASKS.md).
+![A weekly plan](docs/screenshots/2-medium-week.png)
+
+## Results
+
+| What we tested | Result |
+|---|---|
+| Dropouts found, 849 unseen students | 79% recall, 68% precision |
+| ROC-AUC on the same students | 0.883 |
+| Hidden job skill found in the top 10 | 67%, against 47% for a simpler method |
+
+More results, including weaknesses and errors by group, are in the
+[project documentation](docs/DOCUMENTATION.md).
 
 ## Run it
 
@@ -30,7 +42,11 @@ On macOS or Linux, activate with `source .venv/bin/activate`.
 `python -m gradpath.risk` retrains the model and recreates its results.
 `python -m gradpath.skills` measures the skill matching and ranking.
 
-Run the tests with `python -m pytest`. Unbuilt parts show as skipped.
+Upload a PDF resume or paste the text. Uploaded files are read but not saved.
+Pick a sample student at the top of the app to try it quickly.
+
+Run the tests with `python -m pytest`. Tests that need the data or the model are
+skipped until you run the steps above.
 
 ## Structure
 
@@ -40,10 +56,11 @@ Run the tests with `python -m pytest`. Unbuilt parts show as skipped.
 | `gradpath/contracts.py` | Data shapes shared by all parts |
 | `gradpath/data.py` | Dataset loading and column choices |
 | `gradpath/risk.py` | Dropout-risk model |
+| `gradpath/resume.py` | Reads PDF resumes |
 | `gradpath/skills.py` | Resume and job comparison |
 | `gradpath/skill_names.py` | Skill spellings and links |
 | `data/samples/` | Invented resumes for testing |
-| `gradpath/planner.py` | Weekly plan |
+| `gradpath/planner.py` | Weekly plan and daily schedule |
 | `scripts/download_data.py` | Downloads the datasets |
 | `docs/` | Task list, submission document, screenshots |
 
@@ -58,4 +75,5 @@ Run the tests with `python -m pytest`. Unbuilt parts show as skipped.
 ## Limits
 
 The risk estimate is guidance, not a decision about a student. It is trained on
-one public dataset and may not represent students elsewhere.
+one public dataset and may not represent students elsewhere. Career suggestions
+cover 11 jobs and software skills only.

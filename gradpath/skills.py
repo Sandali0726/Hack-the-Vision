@@ -11,7 +11,7 @@ import pandas as pd
 from sklearn.feature_extraction.text import TfidfTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from gradpath.contracts import SkillGap, SkillsResult
+from gradpath.contracts import JobMatch, SkillGap, SkillsResult
 from gradpath.data import ROOT, load_software_skills
 from gradpath.skill_names import (
     COMMON_WORDS, IMPLIES, SKILLS, STRICT_WORDS, SUITES, UMBRELLAS,
@@ -73,14 +73,20 @@ def _job_table() -> pd.DataFrame:
     return pd.crosstab(df["Title"], df["Workplace Example"]).clip(upper=1)
 
 
+@lru_cache(maxsize=1)
+def _job_weights():
+    """TF-IDF gives less weight to skills that most jobs share, such as Excel."""
+    tfidf = TfidfTransformer().fit(_job_table())
+    return tfidf, tfidf.transform(_job_table())
+
+
 def similar_jobs(job_title: str) -> pd.Series:
     """Return the jobs whose in-demand skills are closest to this one's.
 
-    TF-IDF gives less weight to skills that most jobs share, such as Excel.
-    Cosine similarity then compares the jobs: 1 is the same, 0 is unrelated.
+    Cosine similarity compares the weighted skills: 1 is the same, 0 is unrelated.
     """
     table = _job_table()
-    weights = TfidfTransformer().fit_transform(table)
+    _, weights = _job_weights()
     row = table.index.get_loc(job_title)
     scores = pd.Series(cosine_similarity(weights[row], weights)[0], index=table.index)
     return scores.drop(job_title).nlargest(NEIGHBOURS)
@@ -107,8 +113,12 @@ def job_skills(job_title: str) -> dict[str, float]:
 
 
 def _pattern(words: str) -> re.Pattern:
-    """Match whole words, so "Java" does not match "JavaScript"."""
-    return re.compile(rf"(?<![\w+#])(?<!\bno-){re.escape(words)}(?![\w+#]|\.[a-z]|&\w)", re.I)
+    """Match whole words, so "Java" does not match "JavaScript".
+
+    The words of one skill may be split over two lines, as PDFs often do.
+    """
+    words = r"\s+".join(re.escape(word) for word in words.split())
+    return re.compile(rf"(?<![\w+#])(?<!\bno-){words}(?![\w+#]|\.[a-z]|&\w)", re.I)
 
 
 def _is_skill(name: str, text: str, start: int, end: int) -> bool:
@@ -175,6 +185,46 @@ def find_gaps(resume_text: str, job_title: str) -> SkillsResult:
         matched=[s for s in wanted if s in found],
         gaps=[SkillGap(s, score) for s, score in wanted.items() if s not in found],
     )
+
+
+def _office_basics() -> set[str]:
+    overall = _job_table().mean()
+    return {SKILLS[n][0] for n in overall.index[overall > OFFICE_BASIC]}
+
+
+def _job_fit(found: set[str]) -> pd.Series:
+    """Compare a student's whole skill mix with each of our jobs (0 to 1)."""
+    table = _job_table()
+    tfidf, weights = _job_weights()
+    student = [[int(n in SKILLS and SKILLS[n][0] in found) for n in table.columns]]
+    rows = [table.index.get_loc(job) for job in JOBS]
+    student = pd.DataFrame(student, columns=table.columns)
+    return pd.Series(cosine_similarity(tfidf.transform(student), weights[rows])[0], index=JOBS)
+
+
+def _rank_jobs(found: set[str]) -> list[tuple[str, float]]:
+    """Return the jobs worth suggesting, best fit first.
+
+    The best job needs one job-specific skill. Others need two, because sharing
+    only Python does not make a data student a mechanical engineer. Office
+    basics never count: Excel says little about which career suits someone.
+    """
+    specific = found - _office_basics()
+    ranked = []
+    for job, score in _job_fit(found).sort_values(ascending=False, kind="stable").items():
+        shared = len(specific & set(job_skills(job)))
+        if shared >= (2 if ranked else 1):
+            ranked.append((job, float(score)))
+    return ranked
+
+
+def recommend_jobs(resume_text: str, top: int = 3) -> list[JobMatch]:
+    """Return up to three jobs that fit the resume, or none if it shows too little."""
+    found = find_skills(resume_text)
+    return [
+        JobMatch(job, score, [s for s in job_skills(job) if s in found], len(job_skills(job)))
+        for job, score in _rank_jobs(found)[:top]
+    ]
 
 
 def _exact_name_baseline(text: str, job_title: str) -> set[str]:
@@ -267,9 +317,41 @@ def evaluate_ranking(top: int = 10) -> dict:
     }
 
 
+def evaluate_careers(share: float = 0.3, rounds: int = 200) -> dict:
+    """Show only some of a job's skills. Is that job suggested?
+
+    The skills come from the job's own O*NET list, so this is easier than using
+    real resumes. It is a fair way to compare methods, not a promise of accuracy.
+    """
+    rng = np.random.default_rng(42)
+    methods = {
+        "skill_mix": lambda found: [job for job, _ in _rank_jobs(found)],
+        "skill_coverage": lambda found: sorted(
+            JOBS, reverse=True,
+            key=lambda job: sum(w for s, w in job_skills(job).items() if s in found)
+            / sum(job_skills(job).values()),
+        ),
+    }
+    results = {m: {"first": 0, "top_3": 0} for m in methods}
+    for job in JOBS:
+        known = list(job_skills(job))
+        for _ in range(rounds):
+            found = set(rng.choice(known, max(2, round(len(known) * share)), replace=False))
+            for name, method in methods.items():
+                ranked = method(found)
+                results[name]["first"] += ranked[:1] == [job]
+                results[name]["top_3"] += job in ranked[:3]
+    total = len(JOBS) * rounds
+    return {
+        "profiles": total, "share_of_skills_shown": share,
+        **{m: {k: v / total for k, v in r.items()} for m, r in results.items()},
+    }
+
+
 if __name__ == "__main__":
     results = {split: evaluate(split) for split in sorted({s["split"] for s in _samples()})}
     results["ranking"] = evaluate_ranking()
+    results["careers"] = evaluate_careers()
     RESULTS.parent.mkdir(parents=True, exist_ok=True)
     RESULTS.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(json.dumps(results, indent=2))

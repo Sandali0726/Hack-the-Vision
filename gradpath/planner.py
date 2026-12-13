@@ -4,13 +4,23 @@ The rule and the reasons behind it are in docs/TASKS.md, "Planning rule".
 """
 import math
 
-from gradpath.contracts import PlanItem, RiskResult, SkillsResult
+from gradpath.contracts import PlanItem, RiskResult, Session, SkillsResult
 
 MIN_STUDY_SHARE = 0.30  # study share at 0% risk
 EXTRA_STUDY_SHARE = 0.50  # added as risk rises to 100%, so the most is 80%
 HOURS_PER_ACTIVITY = 2  # add a second activity only when there is time for it
 MAX_ACTIVITIES = 2  # of each kind
-MAX_SESSIONS = 6
+SESSION_HOURS = 1.5  # aim for sessions of about this length
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]  # Sunday off
+
+# What to do across an activity's sessions, from first to last.
+STUDY_TASKS = [
+    "Answer practice questions without your notes",
+    "Go over your mistakes and fill the gaps",
+    "Retry the questions you got wrong",
+]
+SKILL_TASKS = ["Follow a beginner lesson", "Do practice exercises", "Build something small"]
+PROJECT_TASKS = ["Plan the project", "Build the main part", "Write it up for your portfolio"]
 
 # Risk factor -> (activity, reason). Only factors a student can work on now.
 # Factors about the past, such as admission grade, are left out on purpose.
@@ -36,19 +46,11 @@ def _activity_count(hours: float) -> int:
 
 
 def _share_hours(hours: float, count: int) -> list[float]:
-    """Split hours into half-hour blocks. The first activity gets any extra."""
-    blocks = int(hours * 2)
-    shares = [(blocks // count) / 2] * count
-    shares[0] = hours - sum(shares[1:])
+    """Split hours evenly in half-hour blocks. Earlier ones get any extra."""
+    blocks, extra = divmod(int(hours * 2), count)
+    shares = [(blocks + (i < extra)) / 2 for i in range(count)]
+    shares[0] += hours - sum(shares)  # only if hours is not a whole half hour
     return shares
-
-
-def _with_sessions(activity: str, hours: float) -> str:
-    """Suggest several short sessions, because spreading study out works better."""
-    sessions = min(MAX_SESSIONS, math.ceil(hours / 1.5))
-    if sessions == 1:
-        return f"{activity} (1 session)"
-    return f"{activity} ({sessions} sessions on different days)"
 
 
 def _study_choices(risk: RiskResult) -> list[tuple[str, str]]:
@@ -81,7 +83,7 @@ def _make_items(category: str, choices: list[tuple[str, str]], hours: float) -> 
         return []
     chosen = choices[:_activity_count(hours)]
     return [
-        PlanItem(category, _with_sessions(activity, share), share, reason)
+        PlanItem(category, activity, share, reason)
         for (activity, reason), share in zip(chosen, _share_hours(hours, len(chosen)))
     ]
 
@@ -99,8 +101,38 @@ def build_plan(
 
     study_share = MIN_STUDY_SHARE + EXTRA_STUDY_SHARE * risk.probability
     study_hours = min(weekly_hours, round(weekly_hours * study_share * 2) / 2)
+    if weekly_hours >= 1:
+        # Rounding must not remove study or career completely.
+        study_hours = min(max(study_hours, 0.5), weekly_hours - 0.5)
     career_hours = weekly_hours - study_hours
 
     return _make_items("study", _study_choices(risk), study_hours) + _make_items(
         "career", _career_choices(skills), career_hours
     )
+
+
+def make_schedule(plan: list[PlanItem]) -> list[Session]:
+    """Spread each activity over different days, because spacing helps learning."""
+    load = dict.fromkeys(DAYS, 0.0)
+    sessions = []
+    for item in plan:
+        count = min(len(DAYS), math.ceil(item.hours / SESSION_HOURS))
+        lengths = _share_hours(item.hours, count)
+
+        # Space the days evenly, starting wherever keeps the busiest day lightest.
+        options = [
+            [DAYS[(start + i * len(DAYS) // count) % len(DAYS)] for i in range(count)]
+            for start in range(len(DAYS))
+        ]
+        days = min(options, key=lambda o: max(load[d] + h for d, h in zip(o, lengths)))
+        days = sorted(days, key=DAYS.index)
+
+        if item.category == "study":
+            tasks = STUDY_TASKS
+        else:
+            tasks = PROJECT_TASKS if "project" in item.activity.lower() else SKILL_TASKS
+        for i, (day, hours) in enumerate(zip(days, lengths)):
+            load[day] += hours
+            task = tasks[i * len(tasks) // count]
+            sessions.append(Session(day, item.category, item.activity, task, hours))
+    return sorted(sessions, key=lambda s: DAYS.index(s.day))
