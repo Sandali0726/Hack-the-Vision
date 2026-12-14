@@ -1,6 +1,6 @@
 # GradPath
 
-> Work in progress for the SVC AI/ML Buildathon 2026, Problem Statement 01:
+> Built for the SVC AI/ML Buildathon 2026, Problem Statement 01:
 > AI-Powered Education & Career Intelligence Platform.
 
 Students usually get academic warnings and career advice separately. GradPath
