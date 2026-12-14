@@ -259,6 +259,8 @@ except (ValueError, FileNotFoundError) as e:
     st.error(str(e))
 
 st.caption(
-    "Guidance only, not a decision about any student. Job data: O*NET 31.0 Database, "
-    "U.S. Department of Labor, Employment and Training Administration (CC BY 4.0)."
+    "Guidance only, not a decision about any student. Student data: Realinho et al. (2021), UCI "
+    "Machine Learning Repository. Job data: O*NET 31.0 Database, U.S. Department of Labor, "
+    "Employment and Training Administration, modified by us and not endorsed by them. Both "
+    "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)."
 )

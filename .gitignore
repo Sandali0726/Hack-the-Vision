@@ -1,7 +1,27 @@
+# Python
 __pycache__/
+*.py[cod]
 .pytest_cache/
 .ipynb_checkpoints/
 .venv/
+venv/
+
+# Secrets and private notes
 .env
+.env.*
+.streamlit/secrets.toml
+private/
+
+# Downloaded data, including resumes that may describe real people
 data/raw/*
 !data/raw/.gitkeep
+
+# Temporary page made by scripts/build_pdf.py
+docs/_print.html
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

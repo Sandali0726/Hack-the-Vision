@@ -1,6 +1,6 @@
 """PERSON C: split the student's weekly hours between study and career.
 
-The rule and the reasons behind it are in docs/TASKS.md, "Planning rule".
+The rule and the reasons behind it are in docs/DOCUMENTATION.md, "Planner".
 """
 import math
 

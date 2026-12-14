@@ -1,4 +1,4 @@
-"""Task B9: an independent test of the resume matching on outside resumes.
+"""An independent test of the resume matching on outside resumes.
 
 Run this, follow what it says, then run it again:
     python -m gradpath.team_resumes

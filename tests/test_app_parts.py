@@ -1,4 +1,4 @@
-"""Checks each part against the shared rules. Unbuilt parts are skipped."""
+"""Checks each part against the shared rules. Skipped if the data or model is missing."""
 import pytest
 
 from gradpath import planner, risk, skills

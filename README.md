@@ -72,15 +72,22 @@ skipped until you run the steps above.
 | `data/samples/` | Invented resumes for testing |
 | `gradpath/planner.py` | Weekly plan and daily schedule |
 | `scripts/download_data.py` | Downloads the datasets |
-| `docs/` | Task list, submission document, screenshots |
+| `docs/` | Project documentation, results, screenshots |
 
 ## Data
 
 - Realinho, V., Vieira Martins, M., Machado, J., & Baptista, L. (2021).
   *Predict Students' Dropout and Academic Success*. UCI Machine Learning
-  Repository. https://doi.org/10.24432/C5MC89 (CC BY 4.0)
-- O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training
-  Administration (CC BY 4.0). https://www.onetcenter.org/database.html
+  Repository. https://doi.org/10.24432/C5MC89. Used under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We removed students
+  with no enrolled units and turned unit counts into shares.
+- This project includes information from the
+  [O*NET 31.0 Database](https://www.onetcenter.org/database.html) by the U.S.
+  Department of Labor, Employment and Training Administration (USDOL/ETA). Used
+  under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). O*NET® is a
+  trademark of USDOL/ETA. The GradPath team has modified some of this
+  information. USDOL/ETA has not approved, endorsed, or tested these
+  modifications.
 
 ## Limits
 

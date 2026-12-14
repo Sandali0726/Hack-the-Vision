@@ -328,7 +328,7 @@ This part uses rules, not a trained model. We compared it with searching for O*N
 GradPath found 34 of the 35 skills and made three mistakes:
 
 - It read "JAVA SCRIPT", written as two words, as Java.
-- It read "Go" in the project name "Go Ayurveda" as the Go language.
+- It read "Go" in the name of a project as the Go language.
 - It missed HRIS (HR software) in one resume that never uses that name.
 
 We did not change the rules after seeing these mistakes, so the score is not tuned to this test. With only 10 resumes and 35 skills, it is a first check, not a final accuracy figure. Every result is in `docs/results/independent_test.json`.
@@ -359,7 +359,7 @@ The rules still miss phrases such as "SAP: no experience" and "No Docker". We le
 ### Student outcomes
 
 - **Source:** Realinho, V., Vieira Martins, M., Machado, J., & Baptista, L. (2021). *Predict Students' Dropout and Academic Success*. UCI Machine Learning Repository. https://doi.org/10.24432/C5MC89
-- **Licence:** CC BY 4.0
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Our changes are listed under Cleaning below and in section 6.
 - **Size:** 4,424 students and 37 columns, with no missing values or duplicate rows
 - **Outcomes:** 2,209 graduated, 1,421 dropped out, 794 still enrolled
 - **Used:** 8 admission and first-semester columns, plus the outcome. Three more were used only to check fairness.
@@ -368,7 +368,7 @@ The rules still miss phrases such as "SAP: no experience" and "No Docker". We le
 ### Job skills
 
 - **Source:** O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration. https://www.onetcenter.org/database.html
-- **Licence:** CC BY 4.0. We changed the data by shortening skill names and removing umbrella entries.
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We changed the data by shortening skill names and removing umbrella entries. O*NET® is a trademark of USDOL/ETA, which has not approved, endorsed, or tested these changes.
 - **Size:** 31,821 rows linking jobs to software skills, of which 2,425 are marked "In Demand"
 - **Used:** the in-demand skills of 11 jobs, with all other jobs used to find similar ones
 
