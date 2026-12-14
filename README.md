@@ -21,7 +21,7 @@ combines them into one weekly plan that fits the hours a student really has.
 |---|---|
 | Dropouts found, 849 unseen students | 79% recall, 68% precision |
 | ROC-AUC on the same students | 0.883 |
-| Skills found in 10 outside resumes | 97% recall, 94% precision |
+| Skills found in 10 outside resumes, against AI-assisted labels (preliminary) | 97% recall, 94% precision |
 | Hidden job skill found in the top 10 | 67%, against 47% for a simpler method |
 
 More results, including weaknesses and errors by group, are in the
@@ -48,8 +48,10 @@ Upload a PDF resume or paste the text. Uploaded files are read but not saved.
 Pick a sample student at the top of the app to try it quickly.
 
 The outside resume test also needs two public Kaggle datasets. Running
-`python -m gradpath.team_resumes` says where to get them. Their resumes may
-describe real people, so this repository has only their IDs, never the text.
+`python -m gradpath.team_resumes --rerun` says where to get them, then scores the
+saved labels again. Those labels were made with ChatGPT, so this is not a human
+test. The resumes may describe real people, so this repository has only their
+IDs, skill labels and scores, never the text.
 
 Run the tests with `python -m pytest`. Tests that need the data or the model are
 skipped until you run the steps above.

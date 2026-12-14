@@ -1,14 +1,24 @@
-"""An independent test of the resume matching on outside resumes.
+"""A test of the resume matching on outside resumes.
 
 Run this, follow what it says, then run it again:
     python -m gradpath.team_resumes
 
-The resumes come from two public Kaggle datasets and are picked at random. A
-person who has not read skill_names.py or used the app ticks the skills.
+When every list is ticked, say who ticked them to get the score:
+    python -m gradpath.team_resumes --labelled-by "a classmate, without AI"
+
+Score the same labels again with the current code, without changing the saved
+result:
+    python -m gradpath.team_resumes --rerun
+
+The resumes come from two public Kaggle datasets and are picked at random. The
+forms are meant for a person who has not read skill_names.py or used the app.
+The saved result says who really made the labels: the current ones are
+AI-assisted, so they are not independent human evidence.
 
 The resume texts may describe real people, so they stay in data/raw, which Git
 ignores. Only dataset IDs, ticked skills and scores are saved in docs/results.
 """
+import argparse
 import json
 import re
 import zipfile
@@ -117,7 +127,7 @@ def _ticked(path: Path, job: str) -> list[str] | None:
 
 
 def _report(results: dict) -> str:
-    lines = ["Labels are locked, so this score is final."]
+    lines = [f"Labels made by: {results['labels']['made_by']}"]
     for name, key in (("GradPath", "gradpath"), ("Exact names", "baseline")):
         m = results[key]
         lines.append(f"{name}: precision {m['precision']:.1%}, recall {m['recall']:.1%}, "
@@ -128,10 +138,34 @@ def _report(results: dict) -> str:
     return "\n".join(lines)
 
 
-def next_step() -> str:
+def _score(samples: list[dict]) -> dict:
+    tests = [{**s, "id": s["number"]} for s in samples]
+    return {
+        "gradpath": skills._measure(tests, lambda text, job: skills.find_gaps(text, job).matched),
+        "baseline": skills._measure(tests, skills._exact_name_baseline),
+    }
+
+
+def rerun() -> str:
+    """Score the saved labels again with the current code. Saves nothing."""
+    if not RESULTS.exists():
+        raise ValueError("Nothing has been scored yet, so there is nothing to run again.")
+    saved = json.loads(RESULTS.read_text(encoding="utf-8"))
+    texts = {(s["dataset"], s["id"]): s["text"] for s in pick_resumes()}
+    if set(texts) != {(s["dataset"], s["id"]) for s in saved["resumes"]}:
+        raise ValueError("The datasets gave different resumes from the saved result.")
+    new = _score([{**s, "text": texts[s["dataset"], s["id"]]} for s in saved["resumes"]])
+    same = all(new[key] == saved[key] for key in new)
+    return _report({**saved, **new}) + (
+        "\nThis matches the saved result." if same
+        else "\nThis differs from the saved result, which was not changed.")
+
+
+def next_step(labelled_by: str = "") -> str:
     """Do the next step and return a message saying what happens now."""
     if RESULTS.exists():
-        return _report(json.loads(RESULTS.read_text(encoding="utf-8")))
+        return (_report(json.loads(RESULTS.read_text(encoding="utf-8")))
+                + "\nThis is the saved result. Add --rerun to score the labels again.")
 
     samples = pick_resumes()
     FOLDER.mkdir(parents=True, exist_ok=True)
@@ -151,19 +185,25 @@ def next_step() -> str:
         return (f"Tick the skills in these files in {FOLDER}:\n  " + "\n  ".join(todo)
                 + "\nCheck all ten before you run this again. Labels lock once scored.")
 
-    tests = [{**s, "id": s["number"]} for s in samples]
+    if not labelled_by.strip():
+        return ("Every list is ticked. Run this again with --labelled-by and say who ticked "
+                "them, including any AI tool. This is saved with the score.")
     results = {
+        "labels": {"made_by": labelled_by.strip()},
         "resumes": [{k: s[k] for k in ("number", "dataset", "id", "job", "chosen_from", "skills")}
                     for s in samples],
-        "gradpath": skills._measure(tests, lambda text, job: skills.find_gaps(text, job).matched),
-        "baseline": skills._measure(tests, skills._exact_name_baseline),
+        **_score(samples),
     }
     RESULTS.write_text(json.dumps(results, indent=2), encoding="utf-8")
     return _report(results)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Test the skill matching on outside resumes.")
+    parser.add_argument("--labelled-by", default="", help="who ticked the skills, and any AI used")
+    parser.add_argument("--rerun", action="store_true", help="score the saved labels again")
+    args = parser.parse_args()
     try:
-        print(next_step())
+        print(rerun() if args.rerun else next_step(args.labelled_by))
     except (ValueError, FileNotFoundError) as e:
         print(e)

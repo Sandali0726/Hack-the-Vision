@@ -23,7 +23,7 @@ The higher the risk, the more time goes to studying.
 
 - The risk model found 79% of the students who dropped out, in a test on 849 students it had not seen.
 - Our skill ranking recovered a hidden job skill 67% of the time, compared with 47% for a simpler method.
-- On 10 outside resumes, the app found 34 of 35 skills, with 2 wrong extras.
+- On 10 outside resumes, the app found 34 of 35 skills, with 2 wrong extras. The reference labels were AI-assisted, so this result is preliminary.
 
 ## 2. Problem statement
 
@@ -102,8 +102,10 @@ Everything runs on one computer. The risk model is trained once and saved, so th
 | Datasets | Approved the dropout and job-skill datasets, and brought in the outside resume datasets | Suggested the first datasets, then checked, cleaned and loaded them |
 | Planning rule | Asked for better options than our first answers, then chose the final rule | Researched the options and wrote the code |
 | Finding problems | Brought in two project reviews and extra test resumes, which exposed weak points such as "has not used SAP" being read as a skill | Found the causes, fixed them and wrote tests |
-| Experiments | Chose to test the app on outside resumes and arranged for a person to tick the skills | Wrote and ran the experiments and reported the scores |
+| Experiments | Chose to test the app on outside resumes | Wrote and ran the experiments and reported the scores |
 | Code and document | Chose which features to add, such as PDF upload, and what to keep in this document | Wrote the code, the tests and the first version of this document |
+
+**ChatGPT** was used to make the skill labels for the 10 outside resumes (section 7, part 4).
 
 ## 6. Implementation methodology
 
@@ -147,7 +149,7 @@ Everything runs on one computer. The risk model is trained once and saved, so th
 | 50% | 5.5 h | 4.5 h | 2 |
 | 100% | 8 h | 2 h | 1 |
 
-**From hours to days.** Each activity is split into sessions of about 1.5 hours on different days, choosing the days that keep the busiest day lightest. With very many free hours, sessions get longer. Sunday stays free. Tasks move from first attempt to practice to review. Students with at least one free hour always get both study and career time.
+**From hours to days.** Each activity is split into sessions of about 1.5 hours on different days, choosing the days that keep the busiest day lightest. With very many free hours, sessions get longer. Sunday stays free. Study tasks move from first attempt to review. Skill tasks move from a lesson to practice to a small goal. With two sessions, the second is the goal. With one, the lesson and the goal share it. Students with at least one free hour always get both study and career time.
 
 **Learning goals.** The final session for a skill ends in something a student can show, such as "Make two charts from a public dataset". We opened every link to check it. One link we had expected to work was dead, so we replaced it.
 
@@ -316,11 +318,11 @@ This part uses rules, not a trained model. We compared it with searching for O*N
 | GradPath, 10 held-back resumes | 100% | 100% | 1.00 |
 | Exact names, same 10 resumes | 89.5% | 27.9% | 0.43 |
 
-**The perfect score is not independent evidence.** The same author wrote the resumes, the labels and the rules. The test on outside resumes below is fairer, because we did not write those resumes.
+**The perfect score is not independent evidence.** The same author wrote the resumes, the labels and the rules. The test below uses resumes we did not write, but its labels are AI-assisted.
 
-**Test on outside resumes.** We picked 10 resumes at random from two public datasets, one for each of 10 jobs. A person ticked the skills each one shows, and we scored the answers once.
+**Test on outside resumes.** We picked 10 resumes at random from two public datasets, one for each of 10 jobs. The reference labels, meaning which skills each resume shows, were made with ChatGPT. We have no record of a person checking them. **This shows how far GradPath agrees with AI-assisted labels. It is not independent human validation.**
 
-| Method, 10 outside resumes | Precision | Recall | F1 |
+| Method, 10 outside resumes, AI-assisted labels | Precision | Recall | F1 |
 |---|---|---|---|
 | GradPath | 94.4% | 97.1% | 0.96 |
 | Exact names | 93.3% | 40.0% | 0.56 |
@@ -331,7 +333,7 @@ GradPath found 34 of the 35 skills and made three mistakes:
 - It read "Go" in the name of a project as the Go language.
 - It missed HRIS (HR software) in one resume that never uses that name.
 
-We did not change the rules after seeing these mistakes, so the score is not tuned to this test. With only 10 resumes and 35 skills, it is a first check, not a final accuracy figure. Every result is in `docs/results/independent_test.json`.
+We did not change the rules after seeing these mistakes, so the score is not tuned to this test. With only 10 resumes and 35 skills, it is a first check, not a final accuracy figure. Every result, and who made the labels, is in `docs/results/independent_test.json`. Running `python -m gradpath.team_resumes --rerun` scores the same labels again without changing the saved result.
 
 Every skills number comes from `docs/results/skills_metrics.json`, created by running `python -m gradpath.skills`. The 12 and 20 job results come from changing `NEIGHBOURS`.
 
@@ -381,7 +383,7 @@ We use 20 invented resumes with labelled skills, only for testing. They contain 
 - **Sources:** [Resume Dataset](https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset) (2,484 resume examples from LiveCareer) and [Updated Resume Dataset](https://www.kaggle.com/datasets/jillanisofttech/updated-resume-dataset). Both are marked CC0 on Kaggle.
 - **Used:** 10 resumes, only to test skill matching
 - **Duplicates:** the second dataset has 962 rows but only 166 different resumes, so we removed the copies first.
-- **Privacy:** the texts may describe real people. We hide email addresses and phone numbers in the test forms and do not publish the texts. Only the dataset IDs and scores are in our repository.
+- **Privacy:** the texts may describe real people. We hide email addresses and phone numbers in the test forms and do not publish the texts. Only the dataset IDs, skill labels and scores are in our repository.
 
 ### Limits
 
@@ -447,10 +449,11 @@ All three students are invented, and each has 10 free hours a week.
 
 **PDFs changed the meaning of sentences.** A line break after "No experience with" made the app credit students with skills they said they did not have. We found this by comparing PDFs with pasted text, and now join split lines.
 
-**Our resume test was too easy.** The same author wrote the resumes, labels and rules, so a perfect score proved little. We added a ranking test based on O*NET's own data.
+**Our resume test was too easy.** The same author wrote the resumes, labels and rules, so a perfect score proved little. We added a test on outside resumes, but its labels are AI-assisted, so a test labelled by people is still needed. Skill ranking is a separate part, and we test it on O*NET's own data.
 
 ## 12. Future enhancements
 
+- **Label the outside resumes by hand.** Ask people who have not seen our rules to tick the skills, then report that score.
 - **Test with local students.** Work with a college to check the model on its own data before anyone relies on it.
 - **Learn what helps.** Follow whether students who use the plan improve. We have not measured this yet.
 - **Reduce unequal errors.** Find out why the model misses more women and younger students, and correct it.

@@ -9,6 +9,9 @@ venv/
 # Secrets and private notes
 .env
 .env.*
+!.env.example
+*.pem
+*.key
 .streamlit/secrets.toml
 private/
 
@@ -19,7 +22,11 @@ data/raw/*
 # Temporary page made by scripts/build_pdf.py
 docs/_print.html
 
-# Editors and operating systems
+# Editors, tools and operating systems
+.claude/
+.coverage
+htmlcov/
+*.log
 .vscode/
 .idea/
 .DS_Store

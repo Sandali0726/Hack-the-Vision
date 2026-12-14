@@ -1,4 +1,10 @@
 {
+  "labels": {
+    "made_by": "AI-assisted (ChatGPT)",
+    "human_check": "none recorded",
+    "first_scored": "2026-12-14",
+    "note": "Preliminary. Agreement with AI-assisted labels, not independent human validation."
+  },
   "resumes": [
     {
       "number": 1,
