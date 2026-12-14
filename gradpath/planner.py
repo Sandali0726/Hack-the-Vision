@@ -20,7 +20,6 @@ STUDY_TASKS = [
     "Go over your mistakes and fill the gaps",
     "Retry the questions you got wrong",
 ]
-SKILL_TASKS = ["Follow a beginner lesson", "Do practice exercises"]  # then the skill's goal
 PROJECT_TASKS = ["Plan the project", "Build the main part", "Write it up for your portfolio"]
 
 # Risk factor -> (activity, reason). Only factors a student can work on now.
@@ -113,6 +112,16 @@ def build_plan(
     )
 
 
+def _skill_tasks(skill: str, count: int) -> list[str]:
+    """One task per session. The last one always reaches the skill's small goal."""
+    goal = small_goal(skill)
+    if count == 1:
+        return [f"Follow a beginner lesson, then {goal[0].lower()}{goal[1:]}"]
+    lessons = math.ceil(count / 3)
+    return ["Follow a beginner lesson"] * lessons + [
+        "Do practice exercises"] * (count - lessons - 1) + [goal]
+
+
 def make_schedule(plan: list[PlanItem]) -> list[Session]:
     """Spread each activity over different days, because spacing helps learning."""
     load = dict.fromkeys(DAYS, 0.0)
@@ -131,10 +140,10 @@ def make_schedule(plan: list[PlanItem]) -> list[Session]:
         ]
         days = min(options, key=lambda o: max(load[d] + h for d, h in zip(o, lengths)))
 
-        if item.category == "study":
-            tasks = STUDY_TASKS
+        if item.skill:
+            tasks = _skill_tasks(item.skill, count)
         else:
-            tasks = [*SKILL_TASKS, small_goal(item.skill)] if item.skill else PROJECT_TASKS
+            tasks = STUDY_TASKS if item.category == "study" else PROJECT_TASKS
         for i, (day, hours) in enumerate(zip(days, lengths)):
             load[day] += hours
             task = tasks[i * len(tasks) // count]

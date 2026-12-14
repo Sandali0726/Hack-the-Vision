@@ -83,3 +83,14 @@ def test_schedule_matches_the_plan(hours, probability):
         assert sum(s.hours for s in mine) == pytest.approx(item.hours)
         assert len({s.day for s in mine}) == len(mine)  # never twice in one day
         assert all(s.hours > 0 for s in mine)
+
+
+@pytest.mark.parametrize("hours", [1, 2, 3, 5, 10, 25, 40])
+@pytest.mark.parametrize("probability", [0, 0.33, 0.56, 1])
+def test_every_skill_ends_with_its_goal(hours, probability):
+    items = plan(probability, hours)
+    sessions = planner.make_schedule(items)
+    for item in (i for i in items if i.skill):
+        tasks = [s.task for s in sessions if s.activity == item.activity]
+        assert tasks[0].startswith("Follow a beginner lesson")
+        assert planner.small_goal(item.skill).lower() in tasks[-1].lower()

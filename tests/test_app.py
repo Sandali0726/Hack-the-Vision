@@ -4,7 +4,8 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from gradpath import skills
+from gradpath import risk, skills
+from gradpath.contracts import RiskResult
 from gradpath.data import MODEL_FILE, SOFTWARE_SKILLS_CSV
 
 pytestmark = pytest.mark.skipif(
@@ -124,3 +125,14 @@ def test_what_if_starts_at_the_students_own_results(app):
     for answers in ({"approved": 3}, {"approved": 0, "average": 0.0}, {"approved": 3, "average": 8.0}):
         submit(app, **answers)
         assert app.metric[3].value == app.metric[0].value
+
+
+def test_risk_close_to_the_warning_level_is_not_rounded_away(app, monkeypatch):
+    real = risk.predict_risk
+    for value, shown, side in ((0.302, "30%", "Below"), (0.3055, "30.6%", "Below"),
+                               (0.309, "30.9%", "Above"), (0.32, "32%", "Above")):
+        monkeypatch.setattr(risk, "predict_risk",
+                            lambda student, v=value: RiskResult(v, real(student).factors))
+        submit(app)
+        assert app.metric[0].value == shown
+        assert any(c.value == f"{side} our warning level of 30.6%" for c in app.caption)

@@ -91,13 +91,19 @@ def show_form():
         return pdf, st.form_submit_button("Build my plan", type="primary")
 
 
+def show_risk(probability: float, warning_level: float) -> str:
+    """Whole percent, or one decimal when rounding would hide which side of the level it is."""
+    close = round(probability * 100) == round(warning_level * 100)
+    return f"{probability:.1%}" if close else f"{probability:.0%}"
+
+
 def show_summary(r: Analysis):
     flagged = r.risk.probability >= r.warning_level
     study, career = hours_for(r.plan, "study"), hours_for(r.plan, "career")
     have = len(r.skills.matched)
     a, b, c = st.columns(3)
-    a.metric("Dropout risk", f"{r.risk.probability:.0%}")
-    a.caption(f"{'Above' if flagged else 'Below'} our warning level of {r.warning_level:.0%}")
+    a.metric("Dropout risk", show_risk(r.risk.probability, r.warning_level))
+    a.caption(f"{'Above' if flagged else 'Below'} our warning level of {r.warning_level:.1%}")
     b.metric("Skills for your target job", f"{have} of {have + len(r.skills.gaps)}")
     b.caption(r.job)
     c.metric("Study and career hours", f"{study:g} + {career:g}")
@@ -190,7 +196,7 @@ def show_what_if(r: Analysis):
     other = analyse(what_if(student, units, grade), set(s.my_skills), r.job, s.plan_hours)
     change = round(other.risk.probability * 100) - round(r.risk.probability * 100)
     hours, usual = hours_for(other.plan, "study"), hours_for(r.plan, "study")
-    a.metric("Dropout risk", f"{other.risk.probability:.0%}",
+    a.metric("Dropout risk", show_risk(other.risk.probability, r.warning_level),
              f"{change:+d} points" if change else None, delta_color="inverse")
     b.metric("Study hours in the plan", f"{hours:g}",
              f"{hours - usual:+g} h" if hours != usual else None, delta_color="off")
