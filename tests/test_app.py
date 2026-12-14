@@ -136,3 +136,10 @@ def test_risk_close_to_the_warning_level_is_not_rounded_away(app, monkeypatch):
         submit(app)
         assert app.metric[0].value == shown
         assert any(c.value == f"{side} our warning level of 30.6%" for c in app.caption)
+
+
+def test_what_if_points_out_values_the_model_has_not_seen(app):
+    submit(app, approved=5)
+    pick(app, "slider", "if_average").set_value(20.0).run()
+    assert any("nearest value it knows" in c.value for c in app.caption)
+    assert not app.warning

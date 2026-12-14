@@ -92,20 +92,23 @@ Everything runs on one computer. The risk model is trained once and saved, so th
 | pytest | Automated tests |
 | Git and GitHub | Sharing code and tracking changes |
 
-### Use of AI tools
+### Human-led development and AI assistance
 
-**The team made the key decisions. Claude Code, an AI coding assistant, did the implementation.**
+GradPath was directed by the team and built with AI tools. The team chose the problem, the idea, the features and the final planning rule. **Claude Code, an AI coding assistant, wrote the code, the tests and the first version of this document.**
 
-| Area | What the team did | What Claude Code did |
+| Development area | What the team did | What AI tools did |
 |---|---|---|
-| Problem and idea | Chose the problem statement and the GradPath idea | Researched the options |
-| Datasets | Approved the dropout and job-skill datasets, and brought in the outside resume datasets | Suggested the first datasets, then checked, cleaned and loaded them |
-| Planning rule | Asked for better options than our first answers, then chose the final rule | Researched the options and wrote the code |
-| Finding problems | Brought in two project reviews and extra test resumes, which exposed weak points such as "has not used SAP" being read as a skill | Found the causes, fixed them and wrote tests |
-| Experiments | Chose to test the app on outside resumes | Wrote and ran the experiments and reported the scores |
-| Code and document | Chose which features to add, such as PDF upload, and what to keep in this document | Wrote the code, the tests and the first version of this document |
+| Problem identification | Chose the problem statement and the GradPath idea | Claude Code researched the options |
+| Solution design | Chose which features to add, such as PDF upload | Claude Code suggested improvements and designed the code |
+| Dataset selection | Approved the dropout and job-skill datasets, and brought in the outside resume datasets | Claude Code suggested the first datasets, then checked, cleaned and loaded them |
+| Planning rule | Asked for better options than the first answers, then chose the final rule | Claude Code researched the options and wrote the code |
+| Software development | Decided what the app should do | Claude Code wrote and debugged the code |
+| Testing and evaluation | Brought in project reviews and extra test resumes, which exposed weak points such as "has not used SAP" being read as a skill. Chose to test on outside resumes | Claude Code wrote the tests, ran the experiments and reported the scores. ChatGPT made the skill labels for the 10 outside resumes (section 7, part 4) |
+| Documentation | Chose what to keep in this document | Claude Code wrote the first version |
 
-**ChatGPT** was used to make the skill labels for the 10 outside resumes (section 7, part 4).
+#### Human ownership and decisions
+
+AI suggestions were options, not final decisions. The team chose the direction of the project and is responsible for what it submits.
 
 ## 6. Implementation methodology
 
@@ -125,7 +128,9 @@ Everything runs on one computer. The risk model is trained once and saved, so th
 
 **Unusual inputs.** The model only knows the range of values in its training data. If a student is outside it, the app says which values are unusual and asks them to treat the risk with extra care. The model then uses the nearest value it knows.
 
-**What-if tool.** Students can move two sliders, units passed and average, and see the new estimate. The app says clearly that past results can't be changed and that a lower estimate is not a promise.
+**Possible inputs.** The app rejects results that no student in the data has, such as more credited units than enrolled units. In this dataset the average appears to cover only the units a student passed, so the form asks for that and for 0 if they passed none. All 4,244 students we use pass these checks.
+
+**What-if tool.** Students can move two sliders, units passed and average, and see the new estimate. Each what-if result goes through the same checks, and the app says when one is outside the model's range. The app says clearly that past results can't be changed and that a lower estimate is not a promise.
 
 ### Skill matching
 
@@ -149,7 +154,7 @@ Everything runs on one computer. The risk model is trained once and saved, so th
 | 50% | 5.5 h | 4.5 h | 2 |
 | 100% | 8 h | 2 h | 1 |
 
-**From hours to days.** Each activity is split into sessions of about 1.5 hours on different days, choosing the days that keep the busiest day lightest. With very many free hours, sessions get longer. Sunday stays free. Study tasks move from first attempt to review. Skill tasks move from a lesson to practice to a small goal. With two sessions, the second is the goal. With one, the lesson and the goal share it. Students with at least one free hour always get both study and career time.
+**From hours to days.** Each activity is split into sessions of about 1.5 hours on different days, choosing the days that keep the busiest day lightest. With very many free hours, sessions get longer. Sunday stays free. Study tasks move from first attempt to review. Skill tasks move from a lesson to practice to a small goal. With two sessions, the second is the goal. With one, the lesson and the goal share it. Portfolio projects always end with a write-up. Students with at least one free hour always get both study and career time.
 
 **Learning goals.** The final session for a skill ends in something a student can show, such as "Make two charts from a public dataset". We opened every link to check it. One link we had expected to work was dead, so we replaced it.
 
@@ -393,7 +398,7 @@ The two public datasets describe different people and places. We never claim tha
 
 GradPath does not call any external API. It uses open datasets that are downloaded once, and the model runs on the same computer as the app.
 
-- **Privacy:** grades and resumes are not sent to another company.
+- **Privacy:** when you run GradPath on your own computer, grades and resumes stay on it. If someone hosts it on a server, what students enter is sent to that server, so this promise no longer holds and the host must protect the data.
 - **Cost:** there are no keys or usage fees.
 - **Reliability:** after setup, the app does not need an outside service.
 

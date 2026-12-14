@@ -261,6 +261,12 @@ def _load() -> dict:
 
 
 def _check(student: StudentInput) -> None:
+    """Reject results that no student in the dataset has.
+
+    Two rules are left out on purpose, because some real students break them:
+    passed plus unassessed units can be more than enrolled, and a student can
+    pass fewer units than were credited.
+    """
     if student.units_enrolled == 0:
         raise ValueError("Enter at least one enrolled unit.")
     if student.units_approved > student.units_enrolled:
@@ -269,8 +275,13 @@ def _check(student: StudentInput) -> None:
         raise ValueError("Assessments taken cannot be fewer than units passed.")
     if student.units_without_evaluations > student.units_enrolled:
         raise ValueError("Units without an assessment cannot be more than units enrolled.")
+    if student.units_credited > student.units_enrolled:
+        raise ValueError("Units credited cannot be more than units enrolled.")
     if student.units_approved > 0 and student.units_grade == 0:
         raise ValueError("Enter your first-semester average.")
+    if student.units_approved == 0 and student.units_grade > 0:
+        raise ValueError("Enter 0 as your average if you passed no units. "
+                         "The average covers only the units you passed.")
 
 
 def _student_features(student: StudentInput) -> pd.DataFrame:

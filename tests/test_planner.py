@@ -94,3 +94,10 @@ def test_every_skill_ends_with_its_goal(hours, probability):
         tasks = [s.task for s in sessions if s.activity == item.activity]
         assert tasks[0].startswith("Follow a beginner lesson")
         assert planner.small_goal(item.skill).lower() in tasks[-1].lower()
+
+
+@pytest.mark.parametrize("hours", [1, 2, 3, 5, 10, 25, 40])
+def test_every_project_ends_with_a_write_up(hours):
+    sessions = planner.make_schedule(plan(0.2, hours, NO_GAPS))
+    tasks = [s.task for s in sessions if s.category == "career"]
+    assert "write it up" in tasks[-1].lower()

@@ -70,7 +70,7 @@ def show_form():
             a.number_input("Units enrolled, first semester", 1, 30, key="enrolled")
             b.number_input("Units passed", 0, 30, key="approved")
             a.number_input("First-semester average (0-20)", 0.0, 20.0, key="average",
-                           help="Enter 0 only if you passed no units.")
+                           help="The average of the units you passed. Enter 0 if you passed none.")
             b.number_input("Assessments taken", 0, 50, key="evaluations")
             a.number_input("Admission grade (0-200)", 0.0, 200.0, key="admission")
             b.number_input("Previous grade (0-200)", 0.0, 200.0, key="previous",
@@ -200,6 +200,9 @@ def show_what_if(r: Analysis):
              f"{change:+d} points" if change else None, delta_color="inverse")
     b.metric("Study hours in the plan", f"{hours:g}",
              f"{hours - usual:+g} h" if hours != usual else None, delta_color="off")
+    if set(other.unusual) - set(r.unusual):
+        st.caption("These results are outside the range the model learned from, so it uses the "
+                   "nearest value it knows.")
     st.caption("Past results can't be changed, and your plan stays the same. This shows how the "
                "estimate reacts to different results. It does not promise a lower risk.")
 
