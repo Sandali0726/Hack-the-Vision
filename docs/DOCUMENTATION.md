@@ -4,8 +4,6 @@
 
 SVC AI/ML Buildathon 2026 · Problem Statement 01: AI-Powered Education & Career Intelligence Platform
 
-**Team:** [TEAM: add all three full names]
-
 **Code:** https://github.com/Sandali0726/Hack-the-Vision
 
 ## 1. Project overview
@@ -25,10 +23,11 @@ The higher the risk, the more time goes to studying.
 
 - The risk model found 79% of the students who dropped out, in a test on 849 students it had not seen.
 - Our skill ranking recovered a hidden job skill 67% of the time, compared with 47% for a simpler method.
+- On 10 outside resumes, the app found 34 of 35 skills, with 2 wrong extras.
 
 ## 2. Problem statement
 
-Many students do not finish their degree on time. The OECD reports that, on average, 43% of bachelor's students graduate within the expected length of their programme ([Education at a Glance 2025](https://www.oecd.org/en/publications/education-at-a-glance-2025_1c0d9c79-en/full-report/who-is-expected-to-complete-tertiary-education_a1099e2e.html)). [TEAM: open this link and confirm the 43% before submitting]
+Some students do not finish their degree on time, and some leave without finishing.
 
 Two kinds of help exist, but they are often separate:
 
@@ -36,8 +35,6 @@ Two kinds of help exist, but they are often separate:
 - **Career tools** list missing skills, but ignore whether the student is passing.
 
 Both compete for the same limited free time. **The problem we chose is how a student should split that time.**
-
-[TEAM: add two or three sentences from your own experience or from students you know. This is the part only you can write.]
 
 ## 3. Proposed solution
 
@@ -55,9 +52,11 @@ GradPath turns a student's results and career goal into one plan. Here is one ex
 | Career | Learn SAP, in 2 sessions | 2.5 |
 | Career | Learn Outlook, in 2 sessions | 2 |
 
-The app places these sessions on days from Monday to Saturday, with one clear task for each.
+The app places these sessions on days from Monday to Saturday, with one clear task for each. Every skill comes with a small goal and, where we found a good one, a link to start learning.
 
 With the same 10 hours, our low-risk example student gets 3.5 hours of study and our high-risk example gets 7.5. Section 10 shows both.
+
+**Students stay in control.** They can correct the skills found in their resume or switch to a suggested career, and the plan updates at once. A what-if tool shows how the estimate reacts to different first-semester results.
 
 **What makes it different:** the risk score and the skill gaps are not two separate reports. They lead to one decision about the student's time.
 
@@ -72,6 +71,8 @@ With the same 10 hours, our low-risk example student gets 3.5 hours of study and
 | Resume reader | `gradpath/resume.py` | Gets the text from an uploaded PDF |
 | Skill matching | `gradpath/skills.py` | Compares the resume with the target job and suggests careers |
 | Planner | `gradpath/planner.py` | Turns both results into a day-by-day plan |
+| Analysis | `gradpath/analysis.py` | Runs the risk, skills and planner parts for one student |
+| Learning goals | `gradpath/resources.py` | A small goal and starting link for each common skill |
 | Shared data shapes | `gradpath/contracts.py` | Defines what each part passes to the next |
 
 The shared data shapes also reject impossible values, such as an average above 20. This let each part be built and tested separately.
@@ -93,9 +94,16 @@ Everything runs on one computer. The risk model is trained once and saved, so th
 
 ### Use of AI tools
 
-We used Claude Code, an AI coding assistant. It wrote the first versions of the code, tests and this document, and it helped research the planning rule. The team chose the problem statement and target idea, and reviewed the options for the planning rule.
+**The team made the key decisions. Claude Code, an AI coding assistant, did the implementation.**
 
-[TEAM: make this section true and specific before submitting. List what each member changed, tested or rewrote. Do not submit this paragraph if it no longer matches what happened.]
+| Area | What the team did | What Claude Code did |
+|---|---|---|
+| Problem and idea | Chose the problem statement and the GradPath idea | Researched the options |
+| Datasets | Approved the dropout and job-skill datasets, and brought in the outside resume datasets | Suggested the first datasets, then checked, cleaned and loaded them |
+| Planning rule | Asked for better options than our first answers, then chose the final rule | Researched the options and wrote the code |
+| Finding problems | Brought in two project reviews and extra test resumes, which exposed weak points such as "has not used SAP" being read as a skill | Found the causes, fixed them and wrote tests |
+| Experiments | Chose to test the app on outside resumes and arranged for a person to tick the skills | Wrote and ran the experiments and reported the scores |
+| Code and document | Chose which features to add, such as PDF upload, and what to keep in this document | Wrote the code, the tests and the first version of this document |
 
 ## 6. Implementation methodology
 
@@ -113,7 +121,9 @@ We used Claude Code, an AI coding assistant. It wrote the first versions of the 
 
 **Automated tests.** These check that passing more units or scoring higher lowers the risk, that impossible inputs are rejected, that the factors add up to the prediction, and that no excluded column is used.
 
-**Unusual inputs.** The model only knows the range of values in its training data. If a student is outside it, the app says which values are unusual and asks them to treat the risk with extra care.
+**Unusual inputs.** The model only knows the range of values in its training data. If a student is outside it, the app says which values are unusual and asks them to treat the risk with extra care. The model then uses the nearest value it knows.
+
+**What-if tool.** Students can move two sliders, units passed and average, and see the new estimate. The app says clearly that past results can't be changed and that a lower estimate is not a promise.
 
 ### Skill matching
 
@@ -138,6 +148,8 @@ We used Claude Code, an AI coding assistant. It wrote the first versions of the 
 | 100% | 8 h | 2 h | 1 |
 
 **From hours to days.** Each activity is split into sessions of about 1.5 hours on different days, choosing the days that keep the busiest day lightest. With very many free hours, sessions get longer. Sunday stays free. Tasks move from first attempt to practice to review. Students with at least one free hour always get both study and career time.
+
+**Learning goals.** The final session for a skill ends in something a student can show, such as "Make two charts from a public dataset". We opened every link to check it. One link we had expected to work was dead, so we replaced it.
 
 **Why at least 30% study?** About 12% of the training students below the warning level still dropped out.
 
@@ -207,22 +219,48 @@ Predicted percentages stay close to what happened (Brier score 0.123), so the ap
 
 Each factor's impact is its model weight multiplied by how far the student is from the average training student. The app shows up to four factors, strongest first. The share of units passed has by far the largest weight. Explanations describe patterns in the data, not causes.
 
+#### Can we find more of the less obvious dropouts?
+
+Recall is lower for students who passed at least one unit, so we tried four ideas on the training students. The scores below are only for that harder group, from 5-fold cross-validation repeated three times.
+
+| Idea | ROC-AUC | Average precision |
+|---|---|---|
+| Current model | 0.797 ± 0.019 | 0.603 |
+| Train only on students who passed a unit | 0.798 ± 0.019 | 0.603 |
+| Give dropouts more weight | 0.798 ± 0.019 | 0.602 |
+| Add combinations of factors | 0.795 ± 0.019 | 0.588 |
+| Random forest | 0.807 ± 0.019 | 0.610 |
+
+No idea helped by more than the normal variation between runs, so we kept the simpler model. First-semester results alone may not hold enough information to find these students. Attendance or contact with tutors might help, but the dataset does not include them.
+
+**A lower warning level finds more dropouts but flags more students.** These numbers also come from training students.
+
+| Warning level | Recall | Precision | Students flagged |
+|---|---|---|---|
+| 20% | 81.7% | 58.6% | 44.2% |
+| 25% | 78.2% | 66.4% | 37.3% |
+| 30.6% (chosen) | 75.2% | 71.5% | 33.3% |
+| 40% | 66.4% | 77.8% | 27.0% |
+
+A college with enough tutors could choose a lower level. Run `python -m gradpath.risk_experiments` to repeat these tests.
+
 #### Errors by group
 
-| Group | Students | Dropouts | Recall | False alarms |
-|---|---|---|---|---|
-| Women | 542 | 138 | 74.6% | 14.9% |
-| Men | 307 | 131 | 83.2% | 23.3% |
-| Aged 25 or under | 637 | 142 | 72.5% | 17.6% |
-| Aged over 25 | 212 | 127 | 85.8% | 16.5% |
-| Local | 824 | 263 | 78.7% | 17.1% |
-| International | 25 | 6 | 83.3% | 26.3% |
+| Group | Students | Dropouts | Recall | 95% range for recall | False alarms |
+|---|---|---|---|---|---|
+| Women | 542 | 138 | 74.6% | 67% to 81% | 14.9% |
+| Men | 307 | 131 | 83.2% | 76% to 89% | 23.3% |
+| Aged 25 or under | 637 | 142 | 72.5% | 65% to 79% | 17.6% |
+| Aged over 25 | 212 | 127 | 85.8% | 79% to 91% | 16.5% |
+| Local | 824 | 263 | 78.7% | 73% to 83% | 17.1% |
+| International | 25 | 6 | 83.3% | 44% to 97% | 26.3% |
 
-Errors are not equal. The model misses more women and younger students who drop out, and wrongly flags more men. The international group is too small to judge. This is one reason GradPath should only offer support, never make decisions about students.
+Errors are not equal. The model misses more women and younger students who drop out, and wrongly flags more men. The international group has only 6 dropouts, so its range is too wide to judge. Leaving gender, age and nationality out of the model does not make it fair by itself. This is one reason GradPath should only offer support, never make decisions about students.
 
 #### Known weaknesses
 
 - It misses about one in five dropouts, and about one in three among students who passed at least one unit.
+- 794 students in the data were still enrolled. We count them as "did not drop out", but some may have left later.
 - It was trained on one public dataset and has not been tested on students elsewhere.
 - Admission and previous grades add very little.
 - Grades must be converted to the dataset's 0 to 20 and 0 to 200 scales.
@@ -250,16 +288,22 @@ Using 12 or 20 similar jobs gave almost the same result (67.6% and 66.6%).
 
 ### Part 3: career suggestions
 
-We compare the student's whole set of skills with each of our 11 jobs, using the same TF-IDF weights and cosine similarity. The app shows up to three jobs. The first must share at least one job-specific skill with the student, and the others at least two. Excel, PowerPoint and Outlook do not count. If the resume shows too little, the app asks for more detail instead of guessing.
+Each of our 11 jobs gets a score made of two parts:
 
-**Does it work?** We took 30% of a job's skills at random and checked whether that job was suggested. We repeated this 200 times for each job, 2,200 times in total.
+- **Skill mix (75%):** how similar the student's whole set of skills is to the job's, using the same TF-IDF weights and cosine similarity.
+- **Skill coverage (25%):** how much of the job's skills the student already has.
 
-| Method | Right job first | Right job in top three |
-|---|---|---|
-| Skill mix (chosen) | 88.4% | 89.5% |
-| Share of the job's skills covered | 81.7% | 96.8% |
+The app shows up to three jobs. The first must share at least one job-specific skill with the student, and the others at least two. Excel, PowerPoint and Outlook do not count. If there are too few skills, the app asks for more instead of guessing.
 
-Our method puts the right job first more often. It has the lower top-three score because it leaves out weak matches, while the other method always gives three. We chose fewer, stronger suggestions.
+**Does it work?** We took 30% of a job's skills at random and checked whether that job was suggested. Real students also have skills from elsewhere, so we repeated the test with two unrelated skills added. Each test used 1,100 made-up profiles. We chose the weights on one set of profiles, and the table shows a different set.
+
+| Method | Right job first | In top three | First, with unrelated skills | In top three, with unrelated skills |
+|---|---|---|---|---|
+| Skill mix only | 88.6% | 89.5% | 81.5% | 84.1% |
+| Combined (chosen) | 88.6% | 89.5% | 83.6% | 86.5% |
+| Coverage only | 79.1% | 88.7% | 73.4% | 88.1% |
+
+The combined score helps when a student has unrelated skills. Coverage alone does slightly better in the last column, but puts the right job first much less often. An equal mix scored about the same on these profiles, but it suggested Marketing Manager first to a student who knows Python, pandas, SQL and Excel. That is why we chose 75%.
 
 **This test is easier than real life,** because the skills come from each job's own O*NET list. The result compares the two methods. It does not predict accuracy on real resumes, and a suggestion is not a chance of being hired.
 
@@ -272,11 +316,33 @@ This part uses rules, not a trained model. We compared it with searching for O*N
 | GradPath, 10 held-back resumes | 100% | 100% | 1.00 |
 | Exact names, same 10 resumes | 89.5% | 27.9% | 0.43 |
 
-**The perfect score is not independent evidence.** The same author wrote the resumes, the labels and the rules. Expect a lower score on real resumes.
+**The perfect score is not independent evidence.** The same author wrote the resumes, the labels and the rules. The test on outside resumes below is fairer, because we did not write those resumes.
 
-[TEAM: add the score from task B9, using resumes written by someone who has not read the rules]
+**Test on outside resumes.** We picked 10 resumes at random from two public datasets, one for each of 10 jobs. A person ticked the skills each one shows, and we scored the answers once.
+
+| Method, 10 outside resumes | Precision | Recall | F1 |
+|---|---|---|---|
+| GradPath | 94.4% | 97.1% | 0.96 |
+| Exact names | 93.3% | 40.0% | 0.56 |
+
+GradPath found 34 of the 35 skills and made three mistakes:
+
+- It read "JAVA SCRIPT", written as two words, as Java.
+- It read "Go" in the project name "Go Ayurveda" as the Go language.
+- It missed HRIS (HR software) in one resume that never uses that name.
+
+We did not change the rules after seeing these mistakes, so the score is not tuned to this test. With only 10 resumes and 35 skills, it is a first check, not a final accuracy figure. Every result is in `docs/results/independent_test.json`.
 
 Every skills number comes from `docs/results/skills_metrics.json`, created by running `python -m gradpath.skills`. The 12 and 20 job results come from changing `NEIGHBOURS`.
+
+**Skills a student says they lack.** "Has not used SAP" must not count as knowing SAP, or the plan would never suggest learning it. Our first rules missed most of these phrases. We wrote 24 new test sentences, then improved the rules using 9 different practice examples, and scored the 24 once.
+
+| 24 held-back sentences | Before | After |
+|---|---|---|
+| Lacked skills wrongly counted as known (of 19) | 18 | 5 |
+| Known skills wrongly removed (of 21) | 0 | 2 |
+
+The rules still miss phrases such as "SAP: no experience" and "No Docker". We left these errors in the score instead of tuning the rules to the test. The same author wrote the sentences and the rules, so this is a stress test, not independent evidence. Students can correct the skill list in the app.
 
 **PDF check.** We saved the 20 resumes as PDFs in five page layouts and compared the skills found with those from the pasted text. We fixed line-break problems using the first two layouts, where all 40 PDFs now match. In the three layouts we had not used, 59 of 60 match. We made all of these PDFs with one browser, so files from other programs may behave differently.
 
@@ -309,6 +375,13 @@ Every skills number comes from `docs/results/skills_metrics.json`, created by ru
 ### Sample resumes
 
 We use 20 invented resumes with labelled skills, only for testing. They contain no real people's data.
+
+### Outside resumes
+
+- **Sources:** [Resume Dataset](https://www.kaggle.com/datasets/snehaanbhawal/resume-dataset) (2,484 resume examples from LiveCareer) and [Updated Resume Dataset](https://www.kaggle.com/datasets/jillanisofttech/updated-resume-dataset). Both are marked CC0 on Kaggle.
+- **Used:** 10 resumes, only to test skill matching
+- **Duplicates:** the second dataset has 962 rows but only 166 different resumes, so we removed the copies first.
+- **Privacy:** the texts may describe real people. We hide email addresses and phone numbers in the test forms and do not publish the texts. Only the dataset IDs and scores are in our repository.
 
 ### Limits
 
@@ -368,11 +441,13 @@ All three students are invented, and each has 10 free hours a week.
 
 **Career suggestions were too generous.** A data student was shown Mechanical Engineer because both use Python. We now need two shared job-specific skills for every suggestion after the first.
 
+**A better test score gave worse advice.** An equal mix of our two career scores did well on made-up profiles, but it suggested marketing to a data student. We now check single examples as well as averages.
+
+**A perfect score hid a real problem.** Our resume test gave 100%, but new examples showed that the app counted "has not used SAP" as knowing SAP. Our test resumes had too few sentences like that. We wrote a stress test for them and report its mistakes.
+
 **PDFs changed the meaning of sentences.** A line break after "No experience with" made the app credit students with skills they said they did not have. We found this by comparing PDFs with pasted text, and now join split lines.
 
 **Our resume test was too easy.** The same author wrote the resumes, labels and rules, so a perfect score proved little. We added a ranking test based on O*NET's own data.
-
-[TEAM: add the challenges you faced yourselves, and cut any above that you cannot explain]
 
 ## 12. Future enhancements
 

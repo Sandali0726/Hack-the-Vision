@@ -90,6 +90,7 @@ class PlanItem:
     activity: str
     hours: float
     reason: str
+    skill: str | None = None  # set when the activity is learning one skill
 
     def __post_init__(self):
         if self.category not in ("study", "career"):

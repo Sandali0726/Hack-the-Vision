@@ -36,19 +36,36 @@ JOBS = [
 OFFICE_BASIC = 0.25
 
 # How many similar jobs to learn from when ranking skills.
+MIX_SHARE = 0.75  # weight of skill mix in career suggestions. The rest is coverage.
 NEIGHBOURS = 8
 
 SAMPLES = ROOT / "data" / "samples" / "resumes.json"
+MISSING_SKILLS = ROOT / "data" / "samples" / "missing_skills.json"
 RESULTS = ROOT / "docs" / "results" / "skills_metrics.json"
 
 # Links and email addresses can contain skill names by accident.
 LINKS = re.compile(r"\S+@\S+|https?://\S+|www\.\S+|\b(?:github|linkedin)\.com\S*", re.I)
 
-# "No experience with Docker or Kubernetes yet" must not count as having them.
+# Phrases that mean the student does not have the skills named after them, such
+# as "No experience with Docker or Kubernetes yet".
+_EXPERIENCE = r"(?:experience|exposure|knowledge|background|training|familiarity)"
+_USED = (
+    r"(?:use|used|utili[sz]ed|learn|learned|learnt|know|known|tried|touched|studied|operated|"
+    r"deployed|built|worked (?:\w+ ){0,2}(?:with|in|on)|received (?:\w+ )?training|"
+    r"familiar|experienced|trained)"
+)
+_LACKS = "|".join([
+    rf"(?:no|zero|without|lack(?:s|ed|ing)?) (?:\w+ ){{0,3}}{_EXPERIENCE}",
+    rf"(?:not|n['’]?t) have (?:\w+ ){{0,3}}{_EXPERIENCE}",
+    rf"(?:not|\w+n['’]t|(?:have|has|did|does|do|ca)nt|never) (?:yet |ever |formally |really )?{_USED}",
+    r"unfamiliar with|new to|yet to (?:learn|use|try|work)",
+    r"(?:still|currently) (?:learning|studying)",
+    r"(?:wants?|like|hopes?|hoping|plan|planning|eager|keen|interested) (?:to learn|in learning)",
+])
+# The phrase covers the rest of its sentence, up to a contrast or a new clause.
 NOT_YET = re.compile(
-    r"\b(?:no (?:\w+ )?(?:experience|knowledge)|not (?:familiar|experienced)|never used|new to|"
-    r"(?:do not|don't) know|(?:wants?|like|hopes?|hoping|plan|planning|eager|keen|interested) (?:to learn|in learning))\b"
-    r".*?(?=[.;\n]|\bbut\b|$)",
+    rf"(?<!\w)(?:{_LACKS})\b.*?"
+    r"(?=\.(?:\s|$)|[;\n]|\b(?:but|though|although|however)\b|,\s*(?:and )?(?:I|now|already)\b|$)",
     re.I | re.S,
 )
 
@@ -112,6 +129,7 @@ def job_skills(job_title: str) -> dict[str, float]:
     return dict(sorted(scores.items(), key=lambda item: (-item[1], item[0].lower())))
 
 
+@lru_cache(maxsize=None)  # the list of skill names is fixed and small
 def _pattern(words: str) -> re.Pattern:
     """Match whole words, so "Java" does not match "JavaScript".
 
@@ -177,22 +195,32 @@ def find_skills(text: str) -> set[str]:
     return found
 
 
+def all_skills() -> list[str]:
+    """Return every skill name we know, for the student to pick from."""
+    return sorted({name for name, _ in SKILLS.values()}, key=str.lower)
+
+
 def find_gaps(resume_text: str, job_title: str) -> SkillsResult:
     """Return the job's skills found in the resume, and the ranked missing ones."""
+    return compare_skills(find_skills(resume_text), job_title)
+
+
+def compare_skills(found: set[str], job_title: str) -> SkillsResult:
+    """Return the job's skills the student has, and the ranked missing ones."""
     wanted = job_skills(job_title)
-    found = find_skills(resume_text)
     return SkillsResult(
         matched=[s for s in wanted if s in found],
         gaps=[SkillGap(s, score) for s, score in wanted.items() if s not in found],
     )
 
 
+@lru_cache(maxsize=1)
 def _office_basics() -> set[str]:
     overall = _job_table().mean()
     return {SKILLS[n][0] for n in overall.index[overall > OFFICE_BASIC]}
 
 
-def _job_fit(found: set[str]) -> pd.Series:
+def _skill_mix(found: set[str]) -> pd.Series:
     """Compare a student's whole skill mix with each of our jobs (0 to 1)."""
     table = _job_table()
     tfidf, weights = _job_weights()
@@ -202,8 +230,19 @@ def _job_fit(found: set[str]) -> pd.Series:
     return pd.Series(cosine_similarity(tfidf.transform(student), weights[rows])[0], index=JOBS)
 
 
-def _rank_jobs(found: set[str]) -> list[tuple[str, float]]:
+def _skill_coverage(found: set[str]) -> pd.Series:
+    """How much of each job's skills the student has, by importance (0 to 1)."""
+    return pd.Series({
+        job: sum(weight for skill, weight in job_skills(job).items() if skill in found)
+        / sum(job_skills(job).values())
+        for job in JOBS
+    })
+
+
+def _rank_jobs(found: set[str], mix_share: float = MIX_SHARE) -> list[tuple[str, float]]:
     """Return the jobs worth suggesting, best fit first.
+
+    The score combines how similar the skill mix is with how much is covered.
 
     The best job needs one job-specific skill. Others need two, because sharing
     only Python does not make a data student a mechanical engineer. Office
@@ -211,16 +250,16 @@ def _rank_jobs(found: set[str]) -> list[tuple[str, float]]:
     """
     specific = found - _office_basics()
     ranked = []
-    for job, score in _job_fit(found).sort_values(ascending=False, kind="stable").items():
+    fit = mix_share * _skill_mix(found) + (1 - mix_share) * _skill_coverage(found)
+    for job, score in fit.sort_values(ascending=False, kind="stable").items():
         shared = len(specific & set(job_skills(job)))
         if shared >= (2 if ranked else 1):
             ranked.append((job, float(score)))
     return ranked
 
 
-def recommend_jobs(resume_text: str, top: int = 3) -> list[JobMatch]:
-    """Return up to three jobs that fit the resume, or none if it shows too little."""
-    found = find_skills(resume_text)
+def recommend_jobs(found: set[str], top: int = 3) -> list[JobMatch]:
+    """Return up to three jobs that fit these skills, or none if there are too few."""
     return [
         JobMatch(job, score, [s for s in job_skills(job) if s in found], len(job_skills(job)))
         for job, score in _rank_jobs(found)[:top]
@@ -317,41 +356,67 @@ def evaluate_ranking(top: int = 10) -> dict:
     }
 
 
-def evaluate_careers(share: float = 0.3, rounds: int = 200) -> dict:
-    """Show only some of a job's skills. Is that job suggested?
+def evaluate_careers(share: float = 0.3, rounds: int = 100) -> dict:
+    """Show some of a job's skills, with or without unrelated ones. Is it suggested?
 
-    The skills come from the job's own O*NET list, so this is easier than using
-    real resumes. It is a fair way to compare methods, not a promise of accuracy.
+    Every method uses the same rules for leaving out weak matches. MIX_SHARE was
+    chosen on the "tuning" profiles and checked on the separate "final" ones.
+
+    The skills come from O*NET's own lists, so this is easier than real resumes.
+    It is a fair way to compare methods, not a promise of accuracy.
     """
-    rng = np.random.default_rng(42)
-    methods = {
-        "skill_mix": lambda found: [job for job, _ in _rank_jobs(found)],
-        "skill_coverage": lambda found: sorted(
-            JOBS, reverse=True,
-            key=lambda job: sum(w for s, w in job_skills(job).items() if s in found)
-            / sum(job_skills(job).values()),
-        ),
-    }
-    results = {m: {"first": 0, "top_3": 0} for m in methods}
-    for job in JOBS:
-        known = list(job_skills(job))
-        for _ in range(rounds):
-            found = set(rng.choice(known, max(2, round(len(known) * share)), replace=False))
-            for name, method in methods.items():
-                ranked = method(found)
-                results[name]["first"] += ranked[:1] == [job]
-                results[name]["top_3"] += job in ranked[:3]
-    total = len(JOBS) * rounds
-    return {
-        "profiles": total, "share_of_skills_shown": share,
-        **{m: {k: v / total for k, v in r.items()} for m, r in results.items()},
-    }
+    methods = {"mix_only": 1.0, "combined": MIX_SHARE, "coverage_only": 0.0}
+    every_skill = sorted({skill for job in JOBS for skill in job_skills(job)})
+    results = {"share_of_skills_shown": share, "profiles_per_test": len(JOBS) * rounds}
+    for stage, seed in (("tuning", 1), ("final", 2)):
+        for unrelated in (0, 2):
+            rng = np.random.default_rng(seed)
+            scores = {m: {"first": 0, "top_3": 0} for m in methods}
+            for job in JOBS:
+                known = list(job_skills(job))
+                for _ in range(rounds):
+                    found = set(rng.choice(known, max(2, round(len(known) * share)), replace=False))
+                    found |= set(rng.choice(every_skill, unrelated, replace=False))
+                    for name, mix_share in methods.items():
+                        ranked = [j for j, _ in _rank_jobs(found, mix_share)]
+                        scores[name]["first"] += ranked[:1] == [job]
+                        scores[name]["top_3"] += job in ranked[:3]
+            results[f"{stage}_{unrelated}_unrelated_skills"] = {
+                m: {k: v / (len(JOBS) * rounds) for k, v in s.items()} for m, s in scores.items()
+            }
+    return results
+
+
+def evaluate_missing_skills() -> dict:
+    """Check sentences about skills a student lacks, next to ones they have.
+
+    The "practice" sentences shaped the rules. The "held_back" ones did not,
+    but the same author wrote both, so this is a stress test, not proof.
+    """
+    cases = json.loads(MISSING_SKILLS.read_text(encoding="utf-8"))
+    results = {}
+    for split in ("practice", "held_back"):
+        totals = {"lacked": 0, "wrongly_credited": 0, "known": 0, "wrongly_removed": 0}
+        errors = []
+        for case in (c for c in cases if c["split"] == split):
+            found = find_skills(case["text"])
+            credited, removed = found & set(case["lacks"]), set(case["has"]) - found
+            totals["lacked"] += len(case["lacks"])
+            totals["known"] += len(case["has"])
+            totals["wrongly_credited"] += len(credited)
+            totals["wrongly_removed"] += len(removed)
+            if credited or removed:
+                errors.append({"text": case["text"], "wrongly_credited": sorted(credited),
+                               "wrongly_removed": sorted(removed)})
+        results[split] = {**totals, "errors": errors}
+    return results
 
 
 if __name__ == "__main__":
     results = {split: evaluate(split) for split in sorted({s["split"] for s in _samples()})}
     results["ranking"] = evaluate_ranking()
     results["careers"] = evaluate_careers()
+    results["missing_skills"] = evaluate_missing_skills()
     RESULTS.parent.mkdir(parents=True, exist_ok=True)
     RESULTS.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(json.dumps(results, indent=2))

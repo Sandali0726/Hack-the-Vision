@@ -82,3 +82,9 @@ def test_wrapped_sentences_are_joined():
 ])
 def test_lists_keep_their_lines(text):
     assert resume.join_wrapped_lines(text) == text
+
+
+@pytest.mark.parametrize("heading", ["Languages: Python, SQL", "TECHNICAL SKILLS"])
+def test_headings_start_a_new_line(heading):
+    text = f"I have no experience with Docker or Kubernetes in a job\n{heading}"
+    assert resume.join_wrapped_lines(text) == text

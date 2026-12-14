@@ -11,6 +11,7 @@ combines them into one weekly plan that fits the hours a student really has.
 3. Finds the skills missing for a target job.
 4. Suggests careers that fit the student's current skills.
 5. Builds a day-by-day plan that balances study and career.
+6. Lets students correct their skills, switch careers and try what-if results.
 
 ![A weekly plan](docs/screenshots/2-medium-week.png)
 
@@ -20,6 +21,7 @@ combines them into one weekly plan that fits the hours a student really has.
 |---|---|
 | Dropouts found, 849 unseen students | 79% recall, 68% precision |
 | ROC-AUC on the same students | 0.883 |
+| Skills found in 10 outside resumes | 97% recall, 94% precision |
 | Hidden job skill found in the top 10 | 67%, against 47% for a simpler method |
 
 More results, including weaknesses and errors by group, are in the
@@ -45,6 +47,10 @@ On macOS or Linux, activate with `source .venv/bin/activate`.
 Upload a PDF resume or paste the text. Uploaded files are read but not saved.
 Pick a sample student at the top of the app to try it quickly.
 
+The outside resume test also needs two public Kaggle datasets. Running
+`python -m gradpath.team_resumes` says where to get them. Their resumes may
+describe real people, so this repository has only their IDs, never the text.
+
 Run the tests with `python -m pytest`. Tests that need the data or the model are
 skipped until you run the steps above.
 
@@ -57,8 +63,12 @@ skipped until you run the steps above.
 | `gradpath/data.py` | Dataset loading and column choices |
 | `gradpath/risk.py` | Dropout-risk model |
 | `gradpath/resume.py` | Reads PDF resumes |
+| `gradpath/risk_experiments.py` | Ideas tried to improve the risk model |
+| `gradpath/analysis.py` | Runs every part for one student |
+| `gradpath/resources.py` | Learning goals and links |
 | `gradpath/skills.py` | Resume and job comparison |
 | `gradpath/skill_names.py` | Skill spellings and links |
+| `gradpath/team_resumes.py` | Test of the skill matching on outside resumes |
 | `data/samples/` | Invented resumes for testing |
 | `gradpath/planner.py` | Weekly plan and daily schedule |
 | `scripts/download_data.py` | Downloads the datasets |

@@ -37,6 +37,7 @@ Monday
 
 Tuesday morning
 - [x] **A8** Write document sections 6 and 7
+- [x] **A9** Try four ideas for finding less obvious dropouts (`python -m gradpath.risk_experiments`)
 
 Done when: the risk test passes and every reported number can be reproduced.
 
@@ -56,7 +57,7 @@ Monday
 Tuesday morning
 - [x] **B8** Write document sections 8 and 9, then test the whole app
 
-- [ ] **B9** Have a teammate who has not read `skill_names.py` write and label 10 resumes. Add them to `data/samples/resumes.json` with `"split": "team"`, run `python -m gradpath.skills` and report the score, even if it is low
+- [x] **B9** Score the skill matching on 10 outside resumes ticked by a person (`python -m gradpath.team_resumes`). The result is locked in `docs/results/independent_test.json`
 
 Done when: both skill tests pass and the matching has measured results. Use invented resumes, never real people's.
 
@@ -72,6 +73,7 @@ Monday
 - [x] **C5** Connect everything and test three students: low, medium and high risk
 - [x] **C9** Add career suggestions, a daily schedule, sample students and a plan download
 - [x] **C10** Read PDF resumes
+- [x] **C11** Add the what-if tool, skill corrections, career switching and learning goals
 - [x] **C6** Draw the architecture diagram. Write sections 4 and 5
 
 Tuesday morning

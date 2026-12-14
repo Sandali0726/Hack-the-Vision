@@ -84,18 +84,18 @@ def test_shown_names_are_unique():
     ("Photoshop, Illustrator, Figma", "Graphic Designers"),
 ])
 def test_careers_fit_the_resume(resume, job):
-    assert skills.recommend_jobs(resume)[0].job == job
+    assert skills.recommend_jobs(skills.find_skills(resume))[0].job == job
 
 
 @needs_data
 @pytest.mark.parametrize("resume", ["", "I like music", "Excel, PowerPoint and Outlook"])
 def test_no_career_is_suggested_without_job_skills(resume):
-    assert skills.recommend_jobs(resume) == []
+    assert skills.recommend_jobs(skills.find_skills(resume)) == []
 
 
 @needs_data
 def test_one_shared_skill_is_not_enough_for_a_second_career():
-    jobs = [m.job for m in skills.recommend_jobs("Python (pandas), SQL, Excel")]
+    jobs = [m.job for m in skills.recommend_jobs(skills.find_skills("Python (pandas), SQL, Excel"))]
     assert jobs[0] == "Data Scientists"
     assert "Mechanical Engineers" not in jobs
 
@@ -105,3 +105,23 @@ def test_one_shared_skill_is_not_enough_for_a_second_career():
 ])
 def test_skills_split_over_two_lines_are_found(resume, skill):
     assert skill in skills.find_skills(resume)
+
+
+@pytest.mark.parametrize("resume, expected", [
+    ("I haven't used SAP yet, but I know QuickBooks", {"QuickBooks"}),
+    ("havent used sap yet", set()),
+    ("Has never worked with tools such as Splunk. Uses Linux.", {"Linux"}),
+    ("Lacks practical experience with Kubernetes", set()),
+    ("Still learning Figma; confident in Canva", {"Canva"}),
+    ("I have never missed a deadline and I use Tableau", {"Tableau"}),
+    ("I do not have a degree, I taught myself PHP", {"PHP"}),
+])
+def test_skills_a_student_lacks_are_not_counted(resume, expected):
+    assert skills.find_skills(resume) == expected
+
+
+def test_lacked_skills_stress_test_does_not_get_worse():
+    results = skills.evaluate_missing_skills()
+    assert results["practice"]["wrongly_credited"] == 0
+    assert results["held_back"]["wrongly_credited"] <= 5
+    assert results["held_back"]["wrongly_removed"] <= 2

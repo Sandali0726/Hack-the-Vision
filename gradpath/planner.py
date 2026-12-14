@@ -5,6 +5,7 @@ The rule and the reasons behind it are in docs/TASKS.md, "Planning rule".
 import math
 
 from gradpath.contracts import PlanItem, RiskResult, Session, SkillsResult
+from gradpath.resources import small_goal
 
 MIN_STUDY_SHARE = 0.30  # study share at 0% risk
 EXTRA_STUDY_SHARE = 0.50  # added as risk rises to 100%, so the most is 80%
@@ -19,7 +20,7 @@ STUDY_TASKS = [
     "Go over your mistakes and fill the gaps",
     "Retry the questions you got wrong",
 ]
-SKILL_TASKS = ["Follow a beginner lesson", "Do practice exercises", "Build something small"]
+SKILL_TASKS = ["Follow a beginner lesson", "Do practice exercises"]  # then the skill's goal
 PROJECT_TASKS = ["Plan the project", "Build the main part", "Write it up for your portfolio"]
 
 # Risk factor -> (activity, reason). Only factors a student can work on now.
@@ -53,38 +54,39 @@ def _share_hours(hours: float, count: int) -> list[float]:
     return shares
 
 
-def _study_choices(risk: RiskResult) -> list[tuple[str, str]]:
+def _study_choices(risk: RiskResult) -> list[tuple[str, str, None]]:
     """Activities for the factors that raise the risk, strongest first."""
     choices = [
-        STUDY_ACTIVITIES[f.label]
+        (*STUDY_ACTIVITIES[f.label], None)
         for f in risk.factors
         if f.impact > 0 and f.label in STUDY_ACTIVITIES
     ]
-    return choices or [GENERAL_STUDY]
+    return choices or [(*GENERAL_STUDY, None)]
 
 
-def _career_choices(skills: SkillsResult) -> list[tuple[str, str]]:
+def _career_choices(skills: SkillsResult) -> list[tuple[str, str, str | None]]:
     """The most important missing skills, or a project if none are missing."""
     if not skills.gaps:
         used = " and ".join(skills.matched[:2])
         return [(
             f"Build a portfolio project using {used}" if used else "Build a portfolio project",
             "You already have the skills we checked for this job. A project helps you prove it.",
+            None,
         )]
     reasons = [
         "The most important skill you are missing for this job.",
         "The next most important skill you are missing for this job.",
     ]
-    return [(f"Learn {gap.skill}", reason) for gap, reason in zip(skills.gaps, reasons)]
+    return [(f"Learn {gap.skill}", reason, gap.skill) for gap, reason in zip(skills.gaps, reasons)]
 
 
-def _make_items(category: str, choices: list[tuple[str, str]], hours: float) -> list[PlanItem]:
+def _make_items(category: str, choices: list[tuple], hours: float) -> list[PlanItem]:
     if hours <= 0:
         return []
     chosen = choices[:_activity_count(hours)]
     return [
-        PlanItem(category, activity, share, reason)
-        for (activity, reason), share in zip(chosen, _share_hours(hours, len(chosen)))
+        PlanItem(category, activity, share, reason, skill)
+        for (activity, reason, skill), share in zip(chosen, _share_hours(hours, len(chosen)))
     ]
 
 
@@ -121,16 +123,18 @@ def make_schedule(plan: list[PlanItem]) -> list[Session]:
 
         # Space the days evenly, starting wherever keeps the busiest day lightest.
         options = [
-            [DAYS[(start + i * len(DAYS) // count) % len(DAYS)] for i in range(count)]
+            sorted(
+                (DAYS[(start + i * len(DAYS) // count) % len(DAYS)] for i in range(count)),
+                key=DAYS.index,
+            )
             for start in range(len(DAYS))
         ]
         days = min(options, key=lambda o: max(load[d] + h for d, h in zip(o, lengths)))
-        days = sorted(days, key=DAYS.index)
 
         if item.category == "study":
             tasks = STUDY_TASKS
         else:
-            tasks = PROJECT_TASKS if "project" in item.activity.lower() else SKILL_TASKS
+            tasks = [*SKILL_TASKS, small_goal(item.skill)] if item.skill else PROJECT_TASKS
         for i, (day, hours) in enumerate(zip(days, lengths)):
             load[day] += hours
             task = tasks[i * len(tasks) // count]

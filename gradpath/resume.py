@@ -24,7 +24,8 @@ def join_wrapped_lines(text: str) -> str:
     joined = lines[0]
     for line, following in zip(lines, lines[1:]):
         full = len(line) + 1 + len(following.split()[0]) > 0.85 * width
-        new_item = re.match(r"[^\w\s(]", following)  # a bullet point
+        # A bullet point, or a heading such as "Skills:" or "EDUCATION"
+        new_item = re.match(r"[^\w\s(]|[A-Z][\w &/]{0,30}:|[A-Z][A-Z &/]{3,}$", following)
         joined += (" " if full and not new_item else "\n") + following
     return joined
 

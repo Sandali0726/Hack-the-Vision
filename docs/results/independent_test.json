@@ -1,0 +1,244 @@
+{
+  "resumes": [
+    {
+      "number": 1,
+      "dataset": "livecareer",
+      "id": 12065211,
+      "job": "Accountants and Auditors",
+      "chosen_from": 62,
+      "skills": [
+        "Excel",
+        "QuickBooks"
+      ]
+    },
+    {
+      "number": 2,
+      "dataset": "updated",
+      "id": 297,
+      "job": "Civil Engineers",
+      "chosen_from": 5,
+      "skills": [
+        "AutoCAD",
+        "Excel"
+      ]
+    },
+    {
+      "number": 3,
+      "dataset": "updated",
+      "id": 1,
+      "job": "Data Scientists",
+      "chosen_from": 8,
+      "skills": [
+        "AWS",
+        "Python",
+        "scikit-learn"
+      ]
+    },
+    {
+      "number": 4,
+      "dataset": "livecareer",
+      "id": 29147100,
+      "job": "Graphic Designers",
+      "chosen_from": 18,
+      "skills": [
+        "After Effects",
+        "HTML",
+        "Illustrator",
+        "InDesign",
+        "Photoshop",
+        "PowerPoint",
+        "Premiere Pro"
+      ]
+    },
+    {
+      "number": 5,
+      "dataset": "livecareer",
+      "id": 27018550,
+      "job": "Human Resources Specialists",
+      "chosen_from": 5,
+      "skills": [
+        "Excel",
+        "HRIS",
+        "Outlook",
+        "PowerPoint"
+      ]
+    },
+    {
+      "number": 6,
+      "dataset": "updated",
+      "id": 655,
+      "job": "Information Security Analysts",
+      "chosen_from": 4,
+      "skills": [
+        "Firewalls"
+      ]
+    },
+    {
+      "number": 7,
+      "dataset": "livecareer",
+      "id": 91026230,
+      "job": "Marketing Managers",
+      "chosen_from": 14,
+      "skills": [
+        "Excel",
+        "PowerPoint"
+      ]
+    },
+    {
+      "number": 8,
+      "dataset": "updated",
+      "id": 187,
+      "job": "Mechanical Engineers",
+      "chosen_from": 4,
+      "skills": []
+    },
+    {
+      "number": 9,
+      "dataset": "updated",
+      "id": 329,
+      "job": "Software Developers",
+      "chosen_from": 24,
+      "skills": [
+        "CSS",
+        "HTML",
+        "Java",
+        "JavaScript",
+        "NoSQL",
+        "SQL",
+        "Spring"
+      ]
+    },
+    {
+      "number": 10,
+      "dataset": "updated",
+      "id": 141,
+      "job": "Web Developers",
+      "chosen_from": 4,
+      "skills": [
+        "CSS",
+        "HTML",
+        "JavaScript",
+        "MySQL",
+        "PHP",
+        "SQL",
+        "jQuery"
+      ]
+    }
+  ],
+  "gradpath": {
+    "resumes": 10,
+    "labelled_skills": 35,
+    "correct": 34,
+    "wrongly_found": 2,
+    "missed": 1,
+    "precision": 0.9444444444444444,
+    "recall": 0.9714285714285714,
+    "f1": 0.9577464788732395,
+    "errors": [
+      {
+        "resume": 5,
+        "wrongly_found": [],
+        "missed": [
+          "HRIS"
+        ]
+      },
+      {
+        "resume": 10,
+        "wrongly_found": [
+          "Go",
+          "Java"
+        ],
+        "missed": []
+      }
+    ]
+  },
+  "baseline": {
+    "resumes": 10,
+    "labelled_skills": 35,
+    "correct": 14,
+    "wrongly_found": 1,
+    "missed": 21,
+    "precision": 0.9333333333333333,
+    "recall": 0.4,
+    "f1": 0.5599999999999999,
+    "errors": [
+      {
+        "resume": 1,
+        "wrongly_found": [],
+        "missed": [
+          "Excel",
+          "QuickBooks"
+        ]
+      },
+      {
+        "resume": 2,
+        "wrongly_found": [],
+        "missed": [
+          "AutoCAD",
+          "Excel"
+        ]
+      },
+      {
+        "resume": 3,
+        "wrongly_found": [],
+        "missed": [
+          "AWS",
+          "scikit-learn"
+        ]
+      },
+      {
+        "resume": 4,
+        "wrongly_found": [],
+        "missed": [
+          "HTML",
+          "Premiere Pro"
+        ]
+      },
+      {
+        "resume": 5,
+        "wrongly_found": [],
+        "missed": [
+          "HRIS"
+        ]
+      },
+      {
+        "resume": 6,
+        "wrongly_found": [],
+        "missed": [
+          "Firewalls"
+        ]
+      },
+      {
+        "resume": 7,
+        "wrongly_found": [],
+        "missed": [
+          "Excel",
+          "PowerPoint"
+        ]
+      },
+      {
+        "resume": 9,
+        "wrongly_found": [],
+        "missed": [
+          "CSS",
+          "HTML",
+          "Java",
+          "NoSQL",
+          "SQL",
+          "Spring"
+        ]
+      },
+      {
+        "resume": 10,
+        "wrongly_found": [
+          "Go"
+        ],
+        "missed": [
+          "CSS",
+          "HTML",
+          "SQL"
+        ]
+      }
+    ]
+  }
+}

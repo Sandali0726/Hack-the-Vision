@@ -1,0 +1,51 @@
+{
+  "students_who_passed_a_unit": {
+    "Current model": {
+      "roc_auc": 0.7969464290899355,
+      "roc_auc_std": 0.019103629223727478,
+      "average_precision": 0.6025887491728696
+    },
+    "Trained only on students who passed a unit": {
+      "roc_auc": 0.7983917600646976,
+      "roc_auc_std": 0.018694479188705145,
+      "average_precision": 0.6027907829925675
+    },
+    "More weight on dropouts": {
+      "roc_auc": 0.797908660264698,
+      "roc_auc_std": 0.018781545551298958,
+      "average_precision": 0.6021653438340018
+    },
+    "Factor combinations": {
+      "roc_auc": 0.7953938729799888,
+      "roc_auc_std": 0.01904090153371557,
+      "average_precision": 0.5878009350276486
+    },
+    "Random forest": {
+      "roc_auc": 0.8067160536428896,
+      "roc_auc_std": 0.018970840736660693,
+      "average_precision": 0.6103001612856168
+    }
+  },
+  "warning_levels": {
+    "0.200": {
+      "recall": 0.8167441860465117,
+      "precision": 0.5857238158772515,
+      "flagged": 0.44153166421207657
+    },
+    "0.250": {
+      "recall": 0.7823255813953488,
+      "precision": 0.6637726913970008,
+      "flagged": 0.3731958762886598
+    },
+    "0.306": {
+      "recall": 0.7516279069767442,
+      "precision": 0.7150442477876107,
+      "flagged": 0.3328424153166421
+    },
+    "0.400": {
+      "recall": 0.6641860465116279,
+      "precision": 0.7777777777777778,
+      "flagged": 0.27039764359351987
+    }
+  }
+}

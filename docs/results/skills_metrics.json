@@ -267,15 +267,123 @@
     "most_common": 0.2935960591133005
   },
   "careers": {
-    "profiles": 2200,
     "share_of_skills_shown": 0.3,
-    "skill_mix": {
-      "first": 0.8836363636363637,
-      "top_3": 0.8945454545454545
+    "profiles_per_test": 1100,
+    "tuning_0_unrelated_skills": {
+      "mix_only": {
+        "first": 0.8845454545454545,
+        "top_3": 0.9
+      },
+      "combined": {
+        "first": 0.8836363636363637,
+        "top_3": 0.9
+      },
+      "coverage_only": {
+        "first": 0.7981818181818182,
+        "top_3": 0.8945454545454545
+      }
     },
-    "skill_coverage": {
-      "first": 0.8172727272727273,
-      "top_3": 0.9677272727272728
+    "tuning_2_unrelated_skills": {
+      "mix_only": {
+        "first": 0.8163636363636364,
+        "top_3": 0.8527272727272728
+      },
+      "combined": {
+        "first": 0.8363636363636363,
+        "top_3": 0.8718181818181818
+      },
+      "coverage_only": {
+        "first": 0.7327272727272728,
+        "top_3": 0.8863636363636364
+      }
+    },
+    "final_0_unrelated_skills": {
+      "mix_only": {
+        "first": 0.8863636363636364,
+        "top_3": 0.8945454545454545
+      },
+      "combined": {
+        "first": 0.8863636363636364,
+        "top_3": 0.8945454545454545
+      },
+      "coverage_only": {
+        "first": 0.7909090909090909,
+        "top_3": 0.8872727272727273
+      }
+    },
+    "final_2_unrelated_skills": {
+      "mix_only": {
+        "first": 0.8145454545454546,
+        "top_3": 0.8409090909090909
+      },
+      "combined": {
+        "first": 0.8363636363636363,
+        "top_3": 0.8645454545454545
+      },
+      "coverage_only": {
+        "first": 0.7336363636363636,
+        "top_3": 0.8809090909090909
+      }
+    }
+  },
+  "missing_skills": {
+    "practice": {
+      "lacked": 12,
+      "wrongly_credited": 0,
+      "known": 16,
+      "wrongly_removed": 0,
+      "errors": []
+    },
+    "held_back": {
+      "lacked": 19,
+      "wrongly_credited": 5,
+      "known": 21,
+      "wrongly_removed": 2,
+      "errors": [
+        {
+          "text": "Didn't get to use AutoCAD during my internship, used Revit instead.",
+          "wrongly_credited": [
+            "AutoCAD"
+          ],
+          "wrongly_removed": []
+        },
+        {
+          "text": "Python isn't something I have learned.",
+          "wrongly_credited": [
+            "Python"
+          ],
+          "wrongly_removed": []
+        },
+        {
+          "text": "SAP: no experience",
+          "wrongly_credited": [
+            "SAP"
+          ],
+          "wrongly_removed": []
+        },
+        {
+          "text": "No Docker or Kubernetes. Good MySQL.",
+          "wrongly_credited": [
+            "Docker",
+            "Kubernetes"
+          ],
+          "wrongly_removed": []
+        },
+        {
+          "text": "Zero knowledge of MATLAB, solid SolidWorks.",
+          "wrongly_credited": [],
+          "wrongly_removed": [
+            "SolidWorks"
+          ]
+        },
+        {
+          "text": "Didn't know Python at first, now I use it in every project.",
+          "wrongly_credited": [],
+          "wrongly_removed": [
+            "Python"
+          ]
+        }
+      ]
     }
   }
 }

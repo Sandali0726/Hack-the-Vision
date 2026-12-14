@@ -102,6 +102,16 @@ def _bootstrap_interval(y, probability, metric, rounds=2000) -> list[float]:
     return [float(v) for v in np.percentile(values, [2.5, 97.5])]
 
 
+def _share_interval(hits: int, total: int) -> list[float] | None:
+    """95% range for a share (Wilson), which also suits small groups."""
+    if total == 0:
+        return None
+    z, share = 1.96, hits / total
+    middle = share + z**2 / (2 * total)
+    spread = z * np.sqrt(share * (1 - share) / total + z**2 / (4 * total**2))
+    return [float((middle + sign * spread) / (1 + z**2 / total)) for sign in (-1, 1)]
+
+
 def _group_errors(people, y, flagged) -> list[dict]:
     """Recall and false alarms per group. These columns are never model inputs."""
     groups = {
@@ -121,6 +131,7 @@ def _group_errors(people, y, flagged) -> list[dict]:
                 "students": int(mask.sum()),
                 "dropouts": int(dropped.sum()),
                 "recall": float(flagged[dropped].mean()) if dropped.any() else None,
+                "recall_95": _share_interval(int(flagged[dropped].sum()), int(dropped.sum())),
                 "false_alarm_rate": float(flagged[stayed].mean()) if stayed.any() else None,
             }
         )
@@ -157,19 +168,24 @@ def _save_charts(y, probability, threshold) -> None:
     plt.close(fig)
 
 
-def train() -> dict:
-    """Compare models, train the chosen one, test it once and save everything."""
+def split_students():
+    """Return X_train, X_test, y_train, y_test, all students used, and how many were left out."""
     data = load_students()
     taking_units = data[FEATURES["units_enrolled"]] > 0
     excluded = int((~taking_units).sum())
     data = data[taking_units]  # no first-semester results to learn from otherwise
 
     raw = data[list(FEATURES.values())].rename(columns={v: k for k, v in FEATURES.items()})
-    X = build_features(raw)
     y = (data[TARGET] == "Dropout").astype(int)
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, stratify=y, random_state=SEED
+    split = train_test_split(
+        build_features(raw), y, test_size=0.2, stratify=y, random_state=SEED
     )
+    return *split, data, excluded
+
+
+def train() -> dict:
+    """Compare models, train the chosen one, test it once and save everything."""
+    X_train, X_test, y_train, y_test, data, excluded = split_students()
 
     # 1. Compare models using training students only.
     folds = RepeatedStratifiedKFold(n_splits=5, n_repeats=3, random_state=SEED)
@@ -217,7 +233,7 @@ def train() -> dict:
             y_test[passed_some], probability[passed_some], threshold
         ),
         "groups": _group_errors(data.loc[y_test.index], y_test, flagged),
-        "coefficients": dict(zip(X.columns, model[-1].coef_[0].tolist())),
+        "coefficients": dict(zip(X_train.columns, model[-1].coef_[0].tolist())),
     }
 
     MODEL_FILE.parent.mkdir(exist_ok=True)
@@ -251,6 +267,8 @@ def _check(student: StudentInput) -> None:
         raise ValueError("Units passed cannot be more than units enrolled.")
     if student.units_evaluations < student.units_approved:
         raise ValueError("Assessments taken cannot be fewer than units passed.")
+    if student.units_without_evaluations > student.units_enrolled:
+        raise ValueError("Units without an assessment cannot be more than units enrolled.")
     if student.units_approved > 0 and student.units_grade == 0:
         raise ValueError("Enter your first-semester average.")
 
@@ -262,6 +280,11 @@ def _student_features(student: StudentInput) -> pd.DataFrame:
 def warning_level() -> float:
     """Return the risk at which a student counts as flagged."""
     return _load()["threshold"]
+
+
+def training_size() -> int:
+    """Return how many students the model learned from."""
+    return int(_load()["model"][0].n_samples_seen_)
 
 
 def unusual_inputs(student: StudentInput) -> list[str]:

@@ -51,3 +51,9 @@ def test_no_sensitive_second_semester_or_payment_inputs():
     used = set(FEATURES.values())
     assert not used & set(FAIRNESS_COLUMNS + POSSIBLE_LEAKAGE)
     assert not any("2nd sem" in c for c in used)
+
+
+def test_more_unassessed_units_than_enrolled_is_rejected():
+    student = StudentInput(120, 120, 0, 6, 7, 3, 12.0, 7)
+    with pytest.raises(ValueError, match="without an assessment"):
+        risk._check(student)

@@ -84,3 +84,43 @@ def test_missing_files_show_setup_help(app, monkeypatch, part):
     submit(app)
     assert app.error[0].value == "Run the setup first."
     assert not app.metric
+
+
+def pick(app, kind, start):
+    return next(w for w in getattr(app, kind) if (w.key or "").startswith(start))
+
+
+def test_choosing_a_suggested_career_replans(app):
+    submit(app, resume="Python, pandas, SQL", job="Accountants and Auditors")
+    pick(app, "button", "choose_Data Scientists").click().run()
+    assert not app.exception
+    assert any(c.value == "Data Scientists" for c in app.caption)
+    assert pick(app, "selectbox", "job").value == "Data Scientists"
+
+
+def test_correcting_skills_updates_the_plan(app):
+    submit(app, resume="QuickBooks", job="Accountants and Auditors")
+    assert "Learn SAP" in text(app)
+    pick(app, "multiselect", "my_skills").set_value(["QuickBooks", "SAP"]).run()
+    assert not app.exception
+    assert "Learn SAP" not in text(app)
+
+
+def test_no_skills_is_pointed_out(app):
+    submit(app, resume="")
+    assert any("no skills" in i.value for i in app.info)
+
+
+def test_what_if_changes_the_estimate_but_not_the_plan(app):
+    submit(app, approved=3)
+    before = [m.value for m in app.metric]
+    pick(app, "slider", "if_units").set_value(6).run()
+    after = [m.value for m in app.metric]
+    assert after[:3] == before[:3]
+    assert int(after[3].rstrip("%")) < int(before[3].rstrip("%"))
+
+
+def test_what_if_starts_at_the_students_own_results(app):
+    for answers in ({"approved": 3}, {"approved": 0, "average": 0.0}, {"approved": 3, "average": 8.0}):
+        submit(app, **answers)
+        assert app.metric[3].value == app.metric[0].value
