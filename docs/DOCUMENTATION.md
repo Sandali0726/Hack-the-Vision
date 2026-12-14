@@ -94,21 +94,21 @@ Everything runs on one computer. The risk model is trained once and saved, so th
 
 ### Human-led development and AI assistance
 
-GradPath was directed by the team and built with AI tools. The team chose the problem, the idea, the features and the final planning rule. **Claude Code, an AI coding assistant, wrote the code, the tests and the first version of this document.**
+GradPath followed a human-led, AI-assisted approach. The team owns the project's vision and direction: we chose the problem, the idea, the features and the final planning rule. AI use was substantial. **Under the team's direction, AI tools wrote the code, the tests and the first version of this document.**
 
 | Development area | What the team did | What AI tools did |
 |---|---|---|
-| Problem identification | Chose the problem statement and the GradPath idea | Claude Code researched the options |
-| Solution design | Chose which features to add, such as PDF upload | Claude Code suggested improvements and designed the code |
-| Dataset selection | Approved the dropout and job-skill datasets, and brought in the outside resume datasets | Claude Code suggested the first datasets, then checked, cleaned and loaded them |
-| Planning rule | Asked for better options than the first answers, then chose the final rule | Claude Code researched the options and wrote the code |
-| Software development | Decided what the app should do | Claude Code wrote and debugged the code |
-| Testing and evaluation | Brought in project reviews and extra test resumes, which exposed weak points such as "has not used SAP" being read as a skill. Chose to test on outside resumes | Claude Code wrote the tests, ran the experiments and reported the scores. ChatGPT made the skill labels for the 10 outside resumes (section 7, part 4) |
-| Documentation | Chose what to keep in this document | Claude Code wrote the first version |
+| Problem identification | Chose the problem statement and the GradPath idea | Researched the options |
+| Solution design | Chose which features to add, such as PDF upload | Suggested improvements and designed the code |
+| Dataset selection | Approved the dropout and job-skill datasets, and brought in the outside resume datasets | Suggested the first datasets, then checked, cleaned and loaded them |
+| Planning rule | Asked for better options than the first answers, then chose the final rule | Researched the options and wrote the code |
+| Software development | Decided what the app should do | Wrote and debugged the code |
+| Testing and evaluation | Brought in project reviews and extra test resumes, which exposed weak points such as "has not used SAP" being read as a skill. Chose to test on outside resumes | Wrote the tests, ran the experiments and made the skill labels for the 10 outside resumes (section 7, part 4) |
+| Documentation | Chose what to keep in this document | Wrote the first version |
 
 #### Human ownership and decisions
 
-AI suggestions were options, not final decisions. The team chose the direction of the project and is responsible for what it submits.
+We treated AI suggestions as options, not final decisions. The team chose the direction of the project and is responsible for what it submits.
 
 ## 6. Implementation methodology
 
@@ -154,7 +154,7 @@ AI suggestions were options, not final decisions. The team chose the direction o
 | 50% | 5.5 h | 4.5 h | 2 |
 | 100% | 8 h | 2 h | 1 |
 
-**From hours to days.** Each activity is split into sessions of about 1.5 hours on different days, choosing the days that keep the busiest day lightest. With very many free hours, sessions get longer. Sunday stays free. Study tasks move from first attempt to review. Skill tasks move from a lesson to practice to a small goal. With two sessions, the second is the goal. With one, the lesson and the goal share it. Portfolio projects always end with a write-up. Students with at least one free hour always get both study and career time.
+**From hours to days.** Each activity is split into sessions of about 1.5 hours on different days, choosing the days that keep the busiest day lightest. With very many free hours, sessions get longer. Sunday stays free. Study tasks move from a first attempt to reviewing mistakes to a retry. Shorter plans combine these steps, so they still end with the retry. Skill tasks move from a lesson to practice to a small goal. With two sessions, the second is the goal. With one, the lesson and the goal share it. Portfolio projects always end with a write-up. Students with at least one free hour always get both study and career time.
 
 **Learning goals.** The final session for a skill ends in something a student can show, such as "Make two charts from a public dataset". We opened every link to check it. One link we had expected to work was dead, so we replaced it.
 

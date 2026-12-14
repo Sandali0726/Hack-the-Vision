@@ -20,6 +20,11 @@ STUDY_TASKS = [
     "Go over your mistakes and fill the gaps",
     "Retry the questions you got wrong",
 ]
+SHORT_STUDY = {  # with fewer than three sessions, still reach the retry
+    1: ["Answer practice questions without your notes, then retry the ones you got wrong"],
+    2: ["Answer practice questions without your notes",
+        "Go over your mistakes, then retry the questions you got wrong"],
+}
 PROJECT_TASKS = ["Plan the project", "Build the main part", "Write it up for your portfolio"]
 SHORT_PROJECT = {  # with fewer than three sessions, still finish with something to show
     1: ["Build one small part and write it up for your portfolio"],
@@ -147,8 +152,9 @@ def make_schedule(plan: list[PlanItem]) -> list[Session]:
         if item.skill:
             tasks = _skill_tasks(item.skill, count)
         else:
-            tasks = (STUDY_TASKS if item.category == "study"
-                     else SHORT_PROJECT.get(count, PROJECT_TASKS))
+            short, full = ((SHORT_STUDY, STUDY_TASKS) if item.category == "study"
+                           else (SHORT_PROJECT, PROJECT_TASKS))
+            tasks = short.get(count, full)
         for i, (day, hours) in enumerate(zip(days, lengths)):
             load[day] += hours
             task = tasks[i * len(tasks) // count]

@@ -101,3 +101,14 @@ def test_every_project_ends_with_a_write_up(hours):
     sessions = planner.make_schedule(plan(0.2, hours, NO_GAPS))
     tasks = [s.task for s in sessions if s.category == "career"]
     assert "write it up" in tasks[-1].lower()
+
+
+@pytest.mark.parametrize("hours", [1, 2, 3, 4, 5, 6, 8, 10, 25, 40])
+@pytest.mark.parametrize("probability", [0, 0.5, 1])
+def test_every_study_activity_ends_with_a_retry(hours, probability):
+    factors = [Factor("Share of units passed", 1.0), Factor("First-semester average", 0.5)]
+    items = plan(probability, hours, factors=factors)
+    sessions = planner.make_schedule(items)
+    for item in (i for i in items if i.category == "study"):
+        tasks = [s.task for s in sessions if s.activity == item.activity]
+        assert "retry" in tasks[-1].lower()
