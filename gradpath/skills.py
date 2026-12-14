@@ -1,4 +1,4 @@
-"""PERSON B: compare a resume with a target job.
+"""Compare a resume with a target job.
 
 Measure the matching with: python -m gradpath.skills
 """

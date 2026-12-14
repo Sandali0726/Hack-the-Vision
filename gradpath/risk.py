@@ -1,4 +1,4 @@
-"""PERSON A: dropout-risk model.
+"""Dropout-risk model.
 
 Train and evaluate with: python -m gradpath.risk
 """

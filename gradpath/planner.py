@@ -1,4 +1,4 @@
-"""PERSON C: split the student's weekly hours between study and career.
+"""Split the student's weekly hours between study and career.
 
 The rule and the reasons behind it are in docs/DOCUMENTATION.md, "Planner".
 """

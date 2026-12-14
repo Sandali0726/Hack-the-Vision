@@ -1,4 +1,4 @@
-"""Checks the planner against the agreed rule in docs/DOCUMENTATION.md."""
+"""Checks the planner against the rule in docs/DOCUMENTATION.md."""
 import pytest
 
 from gradpath import planner

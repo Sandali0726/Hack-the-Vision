@@ -2,7 +2,6 @@
 
 Needs pandoc, and Chrome or Edge.
 """
-import re
 import shutil
 import subprocess
 import sys
@@ -12,7 +11,7 @@ from pathlib import Path
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 SOURCE = DOCS / "DOCUMENTATION.md"
 PDF = DOCS / "GradPath_Documentation.pdf"
-MAX_MB = 10  # SVC's upload limit
+MAX_MB = 10
 
 BROWSERS = [
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",
@@ -38,14 +37,11 @@ th { background: #eef3f8; } table, tr, img, li { break-inside: avoid; }
 img { display: block; max-width: 100%; max-height: 118mm; margin: 6pt auto; }
 img[src^="results/"] { max-height: 72mm; }
 p:has(+ p > img), p:has(+ table) { break-after: avoid; }
-mark { background: #ffe66b; }
 a { color: #1f5fa8; overflow-wrap: anywhere; } code { font-size: 9.5pt; }
 </style>"""
 
 
 def main() -> None:
-    text = SOURCE.read_text(encoding="utf-8")
-    notes = re.findall(r"\[TEAM: .*?\]", text)
     browser = next((b for b in BROWSERS if Path(b).exists() or shutil.which(b)), None)
     if not shutil.which("pandoc") or not browser:
         sys.exit("Install pandoc, and Chrome or Edge, then try again.")
@@ -56,8 +52,6 @@ def main() -> None:
             ["pandoc", "-f", "gfm", "-t", "html", str(SOURCE)],
             check=True, capture_output=True, encoding="utf-8",
         ).stdout
-        # Highlight unfinished notes so they cannot be missed.
-        body = re.sub(r"\[TEAM: .*?\]", r"<mark>\g<0></mark>", body, flags=re.S)
         page.write_text(
             f'<!doctype html><html lang="en"><meta charset="utf-8">'
             f"<title>GradPath: project documentation</title>{STYLE}<body>{body}</body></html>",
@@ -75,9 +69,7 @@ def main() -> None:
     size = PDF.stat().st_size / 1_000_000
     print(f"Saved {PDF} ({size:.1f} MB)")
     if size > MAX_MB:
-        print(f"WARNING: over SVC's {MAX_MB} MB limit")
-    for note in notes:
-        print("NOT READY:", note)
+        print(f"WARNING: over {MAX_MB} MB")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Uses made-up resumes in a temporary folder, never the real B9 ones."""
+"""Uses made-up resumes in a temporary folder, never the real ones."""
 import json
 
 import pytest

@@ -117,7 +117,7 @@ def _ticked(path: Path, job: str) -> list[str] | None:
 
 
 def _report(results: dict) -> str:
-    lines = ["Labels are locked. This is the score to report, even if it is low."]
+    lines = ["Labels are locked, so this score is final."]
     for name, key in (("GradPath", "gradpath"), ("Exact names", "baseline")):
         m = results[key]
         lines.append(f"{name}: precision {m['precision']:.1%}, recall {m['recall']:.1%}, "

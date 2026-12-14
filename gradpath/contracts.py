@@ -1,6 +1,6 @@
-"""Shared data shapes. All three members build against these.
+"""Shared data shapes, used by every part of the app.
 
-Agree as a team before changing anything here: a change affects everyone.
+A change here can affect every other part.
 """
 from dataclasses import dataclass
 
